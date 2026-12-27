@@ -21,6 +21,8 @@ public class SynapticBranchBuilder extends AbstractBuilder {
 	private final Map<Integer,List<Integer>> neuronOutBrenches = new HashMap<Integer, List<Integer>>();
 	private final Map<Integer,List<Integer>> neuronInBrenches = new HashMap<Integer, List<Integer>>();
 	
+	private boolean built = false;
+	
 	public SynapticBranchBuilder( SynapticBranches branches, Synapses synapses, CorticalNeurons neurons ) {
 		this.synapses = synapses;
 		this.branches = branches;
@@ -50,10 +52,6 @@ public class SynapticBranchBuilder extends AbstractBuilder {
 	public SynapticBranchBuilder direction( SynapticBranchDirection dir ) {
 		branches.setDirection(id, dir.getCode());
 		return this;
-	}    
-	
-	public SynapticBranchBuilder next() {
-		return new SynapticBranchBuilder(branches, synapses, neurons);
 	}
 
 	public SynapticBranchBuilder synapses(int ...syns) {
@@ -73,6 +71,13 @@ public class SynapticBranchBuilder extends AbstractBuilder {
 		return this;
 	}
 	
+	public SynapticBranchBuilder next() {
+		if (built==true)
+			throw new IllegalStateException("Builder already built");
+		
+		return new SynapticBranchBuilder(branches, synapses, neurons);
+	}
+	
 	public void build() {
 		for (Entry<Integer, List<Integer>> e : neuronInBrenches.entrySet() ) {
 			neurons.inBranches[e.getKey()] = new int[e.getValue().size()];
@@ -80,6 +85,7 @@ public class SynapticBranchBuilder extends AbstractBuilder {
 		for (Entry<Integer, List<Integer>> e : neuronOutBrenches.entrySet() ) {
 			neurons.outBranches[e.getKey()] = new int[e.getValue().size()];
 		}
+		this.built = true;
 	}
 
 	public Synapses getSynapses() {
