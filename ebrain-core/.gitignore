@@ -1,0 +1,11 @@
+/target/
+/.classpath
+/.project
+/.settings
+/bin
+*.bak
+*.orig
+*.tmp
+*.class
+*.zip
+*.csv

@@ -1,0 +1,74 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  	
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+	<artifactId>ebrain-parent</artifactId>
+	<groupId>com.ebrain</groupId>
+	<version>0.0.1</version>
+  </parent>
+
+  <artifactId>ebrain-viewer</artifactId>
+  <description>eBrain Viewer</description>
+  <packaging>jar</packaging>
+  
+    <properties>
+		<maven.compiler.version>3.13.0</maven.compiler.version>
+		<maven.surefire.version>3.5.2</maven.surefire.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    	<maven.compiler.release>25</maven.compiler.release>
+	</properties>
+
+  <dependencies>
+		<dependency>
+            <groupId>org.apache.maven</groupId>
+            <artifactId>maven-plugin-api</artifactId>
+            <version>${maven.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.maven.plugin-tools</groupId>
+            <artifactId>maven-plugin-annotations</artifactId>
+            <version>${maven.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.maven</groupId>
+            <artifactId>maven-core</artifactId>
+            <version>${maven.version}</version>
+        </dependency>
+	
+		<dependency>
+		    <groupId>com.ebrain</groupId>
+		    <artifactId>ebrain-core</artifactId>
+		    <version>0.0.1</version>
+		</dependency>
+</dependencies>
+  
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+			<version>${maven.compiler.version}</version>
+            <configuration>
+                <encoding>${project.build.sourceEncoding}</encoding>
+				<release>${maven.compiler.release}</release>
+				<compilerArgs>
+				    <arg>-Xlint:all</arg>
+				</compilerArgs>
+            </configuration>
+        </plugin>
+        <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-plugin-plugin</artifactId>
+                <version>${maven.version}</version>
+                <executions>
+                    <execution>
+                        <id>default-descriptor</id>
+                        <phase>process-classes</phase>
+                    </execution>
+                </executions>
+            </plugin>
+      </plugins>  
+</build>
+
+</project>
