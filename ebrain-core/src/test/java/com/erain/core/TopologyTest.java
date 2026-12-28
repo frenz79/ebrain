@@ -1,6 +1,9 @@
 
 package com.erain.core;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
 import org.junit.jupiter.api.Test;
 
 import com.ebrain.core.builders.CorticalNeuronsBuilder;
@@ -14,13 +17,12 @@ public class TopologyTest {
 	void testBuilders() throws Exception {
 		int synapsesCount = 15;
 		int neuronsCount = 8;
-		int branchesCount = 6;
 		
 		CorticalNeuronsBuilder nBld = CorticalNeurons.newBuilder(neuronsCount);
 		
 		for (int i=0; i<neuronsCount; i++) {
 			int layerId = (i<3)?0:(i<6)?1:2;
-			nBld = nBld.position(0.0f+i, 0.0f+i, 0.0f+i)
+			nBld = nBld.position(0.0f+(i+1), 0.0f+(i+1), 0.0f+(i+1))
 				.firingRate(1.0f)
 				.layerId(layerId)
 				.next();
@@ -51,6 +53,19 @@ public class TopologyTest {
 		sBld = sBld.link(5, 7).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f) .next();
 		
 		sBld.build();
+		
+		assertEquals(neuronsCount, nBld.getNeurons().getTotalNeurons());
+		for (int i=0; i<neuronsCount; i++) {
+			assertNotEquals(0.0f, nBld.getNeurons().posX[i] );
+			assertNotEquals(0.0f, nBld.getNeurons().posY[i] );
+			assertNotEquals(0.0f, nBld.getNeurons().posZ[i] );
+		}
+		
+		assertEquals(0 , sBld.getSynapses().srcNeuronId[0] );
+		assertEquals(3 , sBld.getSynapses().dstNeuronId[0] );
+		
+		assertEquals(5 , sBld.getSynapses().srcNeuronId[14] );
+		assertEquals(7 , sBld.getSynapses().dstNeuronId[14] );
 	}
 		
 }
