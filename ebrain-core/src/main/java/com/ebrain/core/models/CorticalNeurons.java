@@ -53,7 +53,7 @@ public class CorticalNeurons {
 	public int getLayerId(int neuronId) {
 		return flags[neuronId] & 0b00011111;
 	}
-
+	
 	public void setActive(int neuronId) {
 		flags[neuronId] |= 0b00100000;
 	}

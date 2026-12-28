@@ -8,6 +8,8 @@ import com.ebrain.core.utils.Maths;
 
 public class SynapsesBuilder extends AbstractBuilder {
 
+	public static final int EXTERNAL_LAYER_ID = 31;
+	
     private final float nearDistanceThreshold;
 	private final Synapses synapses;
 	private final CorticalNeurons neurons;
@@ -42,16 +44,16 @@ public class SynapsesBuilder extends AbstractBuilder {
 		int srcBranchId = -1;
 		int dstBranchId = -1;
 		
-		if (srcLayer<0) {
+		if (srcLayer==EXTERNAL_LAYER_ID) {
 			// IN_EXTERNAL
 			dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_EXTERNAL);
-		} else if (dstLayer<0) {
+		} else if (dstLayer==EXTERNAL_LAYER_ID) {
 			// OUT_EXTERNAL
 			srcBranchId = this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_EXTERNAL);
 		} else if (srcLayer==dstLayer) {			 
 			if (distance>this.nearDistanceThreshold){
 				// FAR
-				srcBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.OUT_FAR);
+				srcBranchId = this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_FAR);
 				dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_FAR);
 			} else {
 				// NEAR
