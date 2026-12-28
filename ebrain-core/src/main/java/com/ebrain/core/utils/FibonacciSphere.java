@@ -15,16 +15,13 @@ public final class FibonacciSphere {
 	}
 
 	public Point3f getPosition( int i ) {
-		//  golden spiral / Fibonacci sphere variation
-		float t = (float)i/counter;
-		float a1 = (float) Maths.acos(1-2*t);
-		float a2 = lambda * i;
-		float sina1 = (float)Maths.sin(a1)* radius;
-
-		float x = sina1 * (float)Maths.cos(a2);
-		float y = sina1 * (float)Maths.sin(a2);
-		float z = (float) Maths.cos(a1) * radius;
-
-		return new Point3f(x,y,z);
+		float z = 1.0f - 2.0f * (i + 0.5f) / counter;
+		float r = (float)Maths.sqrt(1.0f - z * z);
+		float theta = lambda * i;
+		return new Point3f(
+			radius * r * (float)Math.cos(theta),
+			radius * r * (float)Math.sin(theta),
+			radius * z
+		);
 	}
 }
