@@ -5,6 +5,7 @@ import com.ebrain.core.models.CorticalNeurons;
 public class CorticalNeuronsBuilder extends AbstractBuilder {
 
 	private final CorticalNeurons neurons;
+	private boolean built = false;
 	
 	public CorticalNeuronsBuilder( CorticalNeurons neurons ) {
 		this.neurons = neurons;
@@ -17,15 +18,28 @@ public class CorticalNeuronsBuilder extends AbstractBuilder {
 		return this;
 	}
 	
+	public CorticalNeuronsBuilder layerId(int layerId) {
+		neurons.setLayerId(id, layerId);
+		return this;
+	}
+	
 	public CorticalNeuronsBuilder firingRate(float r) {
 		neurons.firingRate[id] = r;
 		return this;
 	}
 
 	public CorticalNeuronsBuilder next() {
+		if (built==true)
+			throw new IllegalStateException("Builder already built");
+
 		return new CorticalNeuronsBuilder(neurons);
 	}
 
+	public CorticalNeuronsBuilder build() {
+		this.built = true;
+		return this;
+	}
+	
 	public CorticalNeurons getNeurons() {
 		return neurons;
 	}

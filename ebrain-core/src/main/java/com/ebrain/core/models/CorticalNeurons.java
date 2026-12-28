@@ -16,8 +16,7 @@ public class CorticalNeurons {
 	public final long[]  lastProcessTime;
 
 	// Topology
-    public int[][] inBranches;
-    public int[][] outBranches;
+    public int[][] synapticBranchesId;
 	
 	// bits 0..4  → layerId (0–31)
 	// bit  5     → isActive
@@ -25,7 +24,9 @@ public class CorticalNeurons {
 	// bit  7     → inhibitory
 	public final byte[] flags;
 
-	public CorticalNeurons(int totalNeurons ) {
+	public final int totalNeurons;
+	
+	public CorticalNeurons( int totalNeurons ) {
 		this.posX = new float[totalNeurons];
 		this.posY = new float[totalNeurons];
 		this.posZ = new float[totalNeurons];
@@ -34,8 +35,16 @@ public class CorticalNeurons {
 		this.lastSpikeTime = new long[totalNeurons];
 		this.lastProcessTime = new long[totalNeurons];
 		this.flags = new byte[totalNeurons];
-		this.inBranches = new int[totalNeurons][];
-		this.outBranches = new int[totalNeurons][];
+		this.synapticBranchesId = new int[totalNeurons][SynapticBranchType.count()];
+		this.totalNeurons = totalNeurons;
+		
+		// Initialize all branchesId
+		int branchIdGen = 0;
+		for (int i=0; i<totalNeurons; i++) {
+			for (int j=0; j<SynapticBranchType.count(); j++) {
+				this.synapticBranchesId[i][j] = branchIdGen++;
+			}
+		}
 	}
 
 	public static synchronized CorticalNeuronsBuilder newBuilder(int totalNeurons) {
@@ -84,5 +93,9 @@ public class CorticalNeurons {
 
 	public boolean isInhibitory(int neuronId) {
 		return (flags[neuronId] & 0b10000000) != 0;
+	}
+
+	public int getTotalNeurons() {
+		return totalNeurons;
 	}
 }

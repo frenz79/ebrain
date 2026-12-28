@@ -1,6 +1,6 @@
 package com.ebrain.core.models;
 
-import com.ebrain.core.builders.SynapticBranchBuilder;
+import com.ebrain.core.utils.IntList;
 
 public final class SynapticBranches {
 	
@@ -13,7 +13,7 @@ public final class SynapticBranches {
     public final int[] spikeCount;
 
     // topology
-    public int[][] synapses;
+    public IntList[] synapses;
     
     // bit 0      → active
     // bits 1..3  → branchType (0–7)   // 5 types → fits in 3 bits
@@ -21,21 +21,22 @@ public final class SynapticBranches {
     // bits 5..7  → reserved
     public byte[] flags;  
 
-    public SynapticBranches(int totalBranches) {
-        potential = new float[totalBranches];
-        activity  = new float[totalBranches];
+    public SynapticBranches(int totalNeurons) {
+    	int totalBranches = totalNeurons * SynapticBranchType.count();
+        potential 		= new float[totalBranches];
+        activity  		= new float[totalBranches];
         inhibition      = new float[totalBranches];
         gain            = new float[totalBranches];
         lastProcessTime = new long[totalBranches];
         spikeCount      = new int[totalBranches];
         flags       	= new byte[totalBranches];
-        synapses       	= new int[totalBranches][];
-    }
+        synapses       	= new IntList[totalBranches];
+        // Preallocate
+        for(int i=0; i<totalBranches; i++) {
+        	synapses[i] = new IntList();
+        }
+    }    
 
-    public static synchronized SynapticBranchBuilder newBuilder(int totalBranches, Synapses synapses, CorticalNeurons neurons) {
-		return new SynapticBranchBuilder(new SynapticBranches(totalBranches), synapses, neurons);
-	}
-    
     // --- active flag (bit 0) ---
     public void setActive(int bId) {
         flags[bId] |= 0b00000001;
@@ -66,24 +67,33 @@ public final class SynapticBranches {
         return (flags[bId] >> 1) & 0b111;
     }
     
+    private final int branchTypeFlag(int bId) {
+    	return ((flags[bId] >> 1) & 0b111);
+    }
+    
     public boolean isExternalBranchType(int bId) {
-    	return ((flags[bId] >> 1) & 0b111) == SynapticBranchType.EXTERNAL.getCode();
+    	int f = branchTypeFlag(bId);
+    	return f == SynapticBranchType.IN_EXTERNAL.getCode() || f == SynapticBranchType.OUT_EXTERNAL.getCode();
     }
     
     public boolean isNearBranchType(int bId) {
-    	return ((flags[bId] >> 1) & 0b111) == SynapticBranchType.NEAR.getCode();
+    	int f = branchTypeFlag(bId);
+    	return f == SynapticBranchType.IN_NEAR.getCode() || f == SynapticBranchType.OUT_NEAR.getCode();
     }
     
     public boolean isFarBranchType(int bId) {
-    	return ((flags[bId] >> 1) & 0b111) == SynapticBranchType.FAR.getCode();
+    	int f = branchTypeFlag(bId);
+    	return f == SynapticBranchType.IN_FAR.getCode() || f == SynapticBranchType.OUT_FAR.getCode();
     }
-    
+     
     public boolean isFeedFwdBranchType(int bId) {
-    	return ((flags[bId] >> 1) & 0b111) == SynapticBranchType.FEEDFORWARD.getCode();
+    	int f = branchTypeFlag(bId);
+    	return f == SynapticBranchType.IN_FEEDFORWARD.getCode() || f == SynapticBranchType.OUT_FEEDFORWARD.getCode();
     }
     
     public boolean isFeedBackBranchType(int bId) {
-    	return ((flags[bId] >> 1) & 0b111) == SynapticBranchType.FEEDBACK.getCode();
+    	int f = branchTypeFlag(bId);
+    	return f == SynapticBranchType.IN_FEEDBACK.getCode() || f == SynapticBranchType.OUT_FEEDBACK.getCode();
     }
 
     // --- Direction (bit 4) ---

@@ -1,7 +1,5 @@
 package com.ebrain.core.utils;
 
-import net.jafama.FastMath;
-
 public class Maths {
 
 	public static final float distance(float x0, float y0, float z0, float x1, float y1, float z1) {
@@ -16,5 +14,9 @@ public class Maths {
 		if (v < min) return min;
 		if (v > max) return max;
 		return v;
+	}
+
+	public static final int clamp(int v, int min, int max) {
+		return Math.max(min, Math.min(max, v));
 	}
 }
