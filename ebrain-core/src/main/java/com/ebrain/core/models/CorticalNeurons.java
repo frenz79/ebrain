@@ -14,14 +14,12 @@ public class CorticalNeurons {
 	public final long[]  lastRateUpdate;
 	public final long[]  lastSpikeTime;
 	public final long[]  lastProcessTime;
-
-	// Topology
-   // public int[][] synapticBranchesId;
 	
 	// bits 0..4  → layerId (0–31)
-	// bit  5     → isActive
-	// bit  6     → pendingFire
-	// bit  7     → inhibitory
+	// bits 5..7  → hemisphereId (0-8)
+	// bit  8     → isActive
+	// bit  9     → pendingFire
+	// bit  10    → inhibitory
 	public final byte[] flags;
 
 	public final int totalNeurons;
