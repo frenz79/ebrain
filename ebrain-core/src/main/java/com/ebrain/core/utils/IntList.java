@@ -1,13 +1,14 @@
 package com.ebrain.core.utils;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 public final class IntList {
 	private int[] data;
 	private int size;
 
 	public IntList() {
-		this(8);
+		this(0);
 	}
 
 	public IntList(int cap) {
@@ -17,11 +18,12 @@ public final class IntList {
 
 	public void add(int v) {
 		if (size == data.length)
-			data = Arrays.copyOf(data, data.length * 2);
+			data = Arrays.copyOf(data, (int)Maths.max(1, data.length * 2));
 		data[size++] = v;
 	}
 
 	public int get(int i) {
+		Objects.checkIndex(i, size);
 		return data[i];
 	}
 
