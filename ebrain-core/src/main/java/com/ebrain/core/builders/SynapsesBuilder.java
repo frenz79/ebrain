@@ -15,11 +15,16 @@ public class SynapsesBuilder extends AbstractBuilder {
 	
 	private boolean built = false;
 	
-	public SynapsesBuilder( float nearDistanceThreshold, Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches ) {
+	SynapsesBuilder( float nearDistanceThreshold, Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches, int id ) {
+		super(id);
 		this.synapses = synapses;
 		this.neurons = neurons;
 		this.synapticBranches = synapticBranches;
 		this.nearDistanceThreshold = nearDistanceThreshold;
+	}
+	
+	public SynapsesBuilder( float nearDistanceThreshold, Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches ) {
+		this(nearDistanceThreshold, synapses, neurons, synapticBranches, 0);
 	}
 	
 	public SynapsesBuilder link( int srcNeuron, int dstNeuron ) {
@@ -37,31 +42,31 @@ public class SynapsesBuilder extends AbstractBuilder {
 		int srcBranchId = -1;
 		int dstBranchId = -1;
 		
-		if (srcLayer==dstLayer) {			 
+		if (srcLayer<0) {
+			// IN_EXTERNAL
+			dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_EXTERNAL);
+		} else if (dstLayer<0) {
+			// OUT_EXTERNAL
+			srcBranchId = this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_EXTERNAL);
+		} else if (srcLayer==dstLayer) {			 
 			if (distance>this.nearDistanceThreshold){
 				// FAR
-				srcBranchId = this.neurons.synapticBranchesId[srcNeuron][SynapticBranchType.OUT_FAR.getCode()];
-				dstBranchId = this.neurons.synapticBranchesId[dstNeuron][SynapticBranchType.IN_FAR.getCode()];
+				srcBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.OUT_FAR);
+				dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_FAR);
 			} else {
 				// NEAR
-				srcBranchId = this.neurons.synapticBranchesId[srcNeuron][SynapticBranchType.OUT_NEAR.getCode()];
-				dstBranchId = this.neurons.synapticBranchesId[dstNeuron][SynapticBranchType.IN_NEAR.getCode()];
+				srcBranchId = this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_NEAR);
+				dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_NEAR);
 			}			
 		} else if (srcLayer<dstLayer) {
 			// FEEDFORWARD
-			srcBranchId = this.neurons.synapticBranchesId[srcNeuron][SynapticBranchType.OUT_FEEDFORWARD.getCode()];
-			dstBranchId = this.neurons.synapticBranchesId[dstNeuron][SynapticBranchType.IN_FEEDFORWARD.getCode()];
+			srcBranchId = this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_FEEDFORWARD);
+			dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_FEEDFORWARD);
 		} else if (srcLayer>dstLayer) {
 			// FEEDBACK
-			srcBranchId = this.neurons.synapticBranchesId[srcNeuron][SynapticBranchType.OUT_FEEDBACK.getCode()];
-			dstBranchId = this.neurons.synapticBranchesId[dstNeuron][SynapticBranchType.IN_FEEDBACK.getCode()];
-		} else if (srcLayer<0) {
-			// IN_EXTERNAL
-			dstBranchId = this.neurons.synapticBranchesId[dstNeuron][SynapticBranchType.IN_EXTERNAL.getCode()];
-		} else if (dstLayer<0) {
-			// OUT_EXTERNAL
-			srcBranchId = this.neurons.synapticBranchesId[srcNeuron][SynapticBranchType.OUT_EXTERNAL.getCode()];
-		}
+			srcBranchId = this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_FEEDBACK);
+			dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_FEEDBACK);
+		} 
 		
 		if (srcBranchId>=0) {
 			this.synapses.srcBranchId[id] = srcBranchId;
@@ -100,7 +105,7 @@ public class SynapsesBuilder extends AbstractBuilder {
 		if (built==true)
 			throw new IllegalStateException("Builder already built");
 
-		return new SynapsesBuilder(nearDistanceThreshold, synapses, neurons, synapticBranches);
+		return new SynapsesBuilder(nearDistanceThreshold, synapses, neurons, synapticBranches, id+1);
 	}
 	
 	public SynapsesBuilder build() {

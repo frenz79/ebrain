@@ -8,6 +8,11 @@ public class CorticalNeuronsBuilder extends AbstractBuilder {
 	private boolean built = false;
 	
 	public CorticalNeuronsBuilder( CorticalNeurons neurons ) {
+		this(neurons, 0);
+	}
+	
+	CorticalNeuronsBuilder( CorticalNeurons neurons, int id ) {
+		super(id);
 		this.neurons = neurons;
 	}
 	
@@ -32,7 +37,7 @@ public class CorticalNeuronsBuilder extends AbstractBuilder {
 		if (built==true)
 			throw new IllegalStateException("Builder already built");
 
-		return new CorticalNeuronsBuilder(neurons);
+		return new CorticalNeuronsBuilder(neurons, id+1);
 	}
 
 	public CorticalNeuronsBuilder build() {

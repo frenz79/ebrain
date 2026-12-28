@@ -16,7 +16,7 @@ public class CorticalNeurons {
 	public final long[]  lastProcessTime;
 
 	// Topology
-    public int[][] synapticBranchesId;
+   // public int[][] synapticBranchesId;
 	
 	// bits 0..4  → layerId (0–31)
 	// bit  5     → isActive
@@ -35,16 +35,11 @@ public class CorticalNeurons {
 		this.lastSpikeTime = new long[totalNeurons];
 		this.lastProcessTime = new long[totalNeurons];
 		this.flags = new byte[totalNeurons];
-		this.synapticBranchesId = new int[totalNeurons][SynapticBranchType.count()];
 		this.totalNeurons = totalNeurons;
-		
-		// Initialize all branchesId
-		int branchIdGen = 0;
-		for (int i=0; i<totalNeurons; i++) {
-			for (int j=0; j<SynapticBranchType.count(); j++) {
-				this.synapticBranchesId[i][j] = branchIdGen++;
-			}
-		}
+	}
+	
+	public int getBranchId(int neuronId, SynapticBranchType type) {
+		return neuronId * SynapticBranchType.count() + type.getCode();
 	}
 
 	public static synchronized CorticalNeuronsBuilder newBuilder(int totalNeurons) {
