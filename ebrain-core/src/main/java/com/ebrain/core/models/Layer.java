@@ -6,7 +6,6 @@ import com.ebrain.core.configs.LayerConfig;
 public class Layer {
 
 	private final byte layerId;
-	private final byte hemisphereId;
 	private final LayerConfig layerConfig;
 	private LayerSpatialHash spatialHash;
 	private int neuronStartId = -1;
@@ -14,12 +13,11 @@ public class Layer {
 	public Layer(LayerConfig layerConfig) {
 		this.layerConfig = layerConfig;
 		this.layerId = layerConfig.getLayerId();
-		this.hemisphereId = layerConfig.getHemisphereId();
 	}	
 
 	public void initialize() {
 		this.spatialHash = new LayerSpatialHash(); 
-		this.spatialHash.init(hemisphereId, hemisphereId, neuronStartId, layerId, hemisphereId);
+		this.spatialHash.init(0, 0, 0, 0, 0);
 	}
 	
 	public static synchronized LayerBuilder newBuilder( LayerConfig layerConfig ) {
@@ -36,10 +34,6 @@ public class Layer {
 
 	public void setSpatialHash(LayerSpatialHash spatialHash) {
 		this.spatialHash = spatialHash;
-	}
-
-	public byte getHemisphereId() {
-		return hemisphereId;
 	}
 
 	public LayerConfig getLayerConfig() {

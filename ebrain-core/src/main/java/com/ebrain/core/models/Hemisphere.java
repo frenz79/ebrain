@@ -3,11 +3,18 @@ package com.ebrain.core.models;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.ebrain.core.configs.HemisphereConfig;
+
 public class Hemisphere {
 
 	private final List<Layer> layers = new ArrayList<>();
 	private int neuronsCount = 0;
 	private int neuronStartId = -1;
+	private final HemisphereConfig hemisphereConfig;
+	
+	public Hemisphere(HemisphereConfig eConfig) {
+		this.hemisphereConfig = eConfig;
+	}
 	
 	public void add(Layer layer) {
 		this.layers.add(layer);
@@ -28,5 +35,9 @@ public class Hemisphere {
 
 	public List<Layer> getLayers() {
 		return layers;
+	}
+
+	public HemisphereConfig getHemisphereConfig() {
+		return hemisphereConfig;
 	}
 }

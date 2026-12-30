@@ -35,7 +35,6 @@ public class HemisphereConfig {
 		
 		public HemisphereConfigBuilder addLayer( LayerConfig lc ) {
 			cfg.layersConfigs.add(lc);
-			lc.setHemisphereId(cfg.getId());
 			return this;
 		}
 		

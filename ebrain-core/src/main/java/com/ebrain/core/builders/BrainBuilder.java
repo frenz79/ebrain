@@ -47,7 +47,7 @@ public class BrainBuilder {
 		neuronsCount = 0;
 		for ( Hemisphere e : brain.getHemispheres() ) {
 			for ( Layer l : e.getLayers()) {
-				populate(l, brain.getNeurons(), neuronsCount );
+				populate(e.getHemisphereConfig(), l, brain.getNeurons(), neuronsCount );
 				l.setNeuronStartId(neuronsCount);
 				l.initialize();
 				neuronsCount += l.getNeuronsCount();
@@ -59,7 +59,7 @@ public class BrainBuilder {
 	}
 
 	private Hemisphere buildHemisphere( HemisphereConfig eCfg, int neuronsIdStart ) {
-		Hemisphere he = new Hemisphere();
+		Hemisphere he = new Hemisphere(eCfg);
 		he.setNeuronStartId(neuronsIdStart);
 		
 		int layerNeuronsIdStart = neuronsIdStart;
@@ -77,17 +77,17 @@ public class BrainBuilder {
 		return l;
 	}
 	
-	private void populate(Layer l, CorticalNeurons neurons, int neuronsIdStart) {
-		logger.info("populating layer:{} hemisphere:{}", l.getLayerId(), l.getHemisphereId());
+	private void populate(HemisphereConfig eCgf, Layer l, CorticalNeurons neurons, int neuronsIdStart) {
+		logger.info("populating layer:{} hemisphere:{}", l.getLayerId(), eCgf.getId());
 		int n = l.getLayerConfig().getNeurons();
 		FibonacciSphere sp = new FibonacciSphere(n, l.getLayerConfig().getRadius());
 		for (int i=0; i<n ;i++) {
 			int neuronId = neuronsIdStart+i;
 			
-			Point3f position = sp.getPosition(n);
-			neurons.setPosition(neuronId, position);
+			Point3f position = sp.getPosition(i);
+			neurons.setPosition(neuronId, position.translate(eCgf.getCenter()) );
 			neurons.setLayerId(neuronId, l.getLayerId());
-			neurons.setHemisphereId(neuronId, l.getHemisphereId());
+			neurons.setHemisphereId(neuronId, eCgf.getId());
 			
 			if (rnd.nextFloat(0.0f, 1.0f)<=l.getLayerConfig().getInhibitorFreq()) {
 				neurons.setInhibitory(neuronId);

@@ -1,15 +1,11 @@
 package com.ebrain.core.configs;
 
-import com.ebrain.core.utils.Point3f;
-
 public class LayerConfig {
 
 	private final byte layerId;
 	private final float radius;
 	private final int neurons;
 	private float inhibitorFreq;
-	private Point3f center;
-	private byte hemisphereId;
 	
 	private LayerConfig( byte layerId, float radius, int neurons) {
 		this.layerId = layerId;
@@ -32,11 +28,6 @@ public class LayerConfig {
 			super();
 			this.cfg = new LayerConfig(layerId, radius, neurons);
 		}
-		
-		public LayerConfigBuilder center( Point3f center ) {
-			cfg.center = center;
-			return this;
-		}
 				
 		public LayerConfigBuilder inhibitorFreq( float freq ) {
 			cfg.inhibitorFreq = freq;
@@ -56,19 +47,7 @@ public class LayerConfig {
 		return neurons;
 	}
 
-	public Point3f getCenter() {
-		return center;
-	}
-
-	public byte getHemisphereId() {
-		return hemisphereId;
-	}
-
 	public float getInhibitorFreq() {
 		return inhibitorFreq;
-	}
-
-	public void setHemisphereId(byte hemisphereId) {
-		this.hemisphereId = hemisphereId;
 	}
 }
