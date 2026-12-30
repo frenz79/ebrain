@@ -23,7 +23,7 @@ public class CorticalNeuronsBuilder extends AbstractBuilder {
 		return this;
 	}
 	
-	public CorticalNeuronsBuilder layerId(int layerId) {
+	public CorticalNeuronsBuilder layerId(byte layerId) {
 		neurons.setLayerId(id, layerId);
 		return this;
 	}
@@ -40,9 +40,9 @@ public class CorticalNeuronsBuilder extends AbstractBuilder {
 		return new CorticalNeuronsBuilder(neurons, id+1);
 	}
 
-	public CorticalNeuronsBuilder build() {
+	public CorticalNeurons build() {
 		this.built = true;
-		return this;
+		return neurons;
 	}
 	
 	public CorticalNeurons getNeurons() {

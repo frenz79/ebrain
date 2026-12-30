@@ -1,6 +1,7 @@
 package com.ebrain.core.models;
 
 import com.ebrain.core.builders.CorticalNeuronsBuilder;
+import com.ebrain.core.utils.Point3f;
 
 public class CorticalNeurons {
 
@@ -14,12 +15,13 @@ public class CorticalNeurons {
 	public final long[]  lastRateUpdate;
 	public final long[]  lastSpikeTime;
 	public final long[]  lastProcessTime;
+
+	public final byte[] layerId;
+	public final byte[] hemisphereId;
 	
-	// bits 0..4  → layerId (0–31)
-	// bits 5..7  → hemisphereId (0-8)
-	// bit  8     → isActive
-	// bit  9     → pendingFire
-	// bit  10    → inhibitory
+	// bit  1     → isActive
+	// bit  2     → pendingFire
+	// bit  3     → inhibitory
 	public final byte[] flags;
 
 	public final int totalNeurons;
@@ -32,6 +34,8 @@ public class CorticalNeurons {
 		this.lastRateUpdate = new long[totalNeurons];
 		this.lastSpikeTime = new long[totalNeurons];
 		this.lastProcessTime = new long[totalNeurons];
+		this.layerId = new byte[totalNeurons];
+		this.hemisphereId = new byte[totalNeurons];
 		this.flags = new byte[totalNeurons];
 		this.totalNeurons = totalNeurons;
 	}
@@ -44,8 +48,12 @@ public class CorticalNeurons {
 		return new CorticalNeuronsBuilder(new CorticalNeurons(totalNeurons));
 	}
 	
-	public void setLayerId(int neuronId, int layer) {
-		flags[neuronId] = (byte)((flags[neuronId] & 0b11100000) | (layer & 0b00011111));
+	public void setLayerId(int neuronId, byte l) {
+		layerId[neuronId] = l;
+	}
+	
+	public void setHemisphereId(int neuronId, byte h) {
+		hemisphereId[neuronId] = h;
 	}
 
 	public int getLayerId(int neuronId) {
@@ -90,5 +98,11 @@ public class CorticalNeurons {
 
 	public int getTotalNeurons() {
 		return totalNeurons;
+	}
+
+	public void setPosition(int neuronId, Point3f position) {
+		this.posX[neuronId] = position.x();
+		this.posY[neuronId] = position.y();
+		this.posZ[neuronId] = position.z();
 	}
 }

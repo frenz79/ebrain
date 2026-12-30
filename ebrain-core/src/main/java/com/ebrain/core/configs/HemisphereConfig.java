@@ -1,0 +1,58 @@
+package com.ebrain.core.configs;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ebrain.core.utils.Point3f;
+
+public class HemisphereConfig {
+
+	private List<LayerConfig> layersConfigs = new ArrayList<>();
+	private Point3f center;
+	private final byte hemisphereId;
+	
+	private HemisphereConfig(byte id) {
+		super();
+		this.hemisphereId = id;
+	}
+	
+	public static synchronized HemisphereConfigBuilder newBuilder(byte id) {
+		return new HemisphereConfigBuilder(id);
+	}
+	
+	public static class HemisphereConfigBuilder {
+		private final HemisphereConfig cfg;
+
+		public HemisphereConfigBuilder(byte id) {
+			super();
+			this.cfg = new HemisphereConfig(id);
+		}
+		
+		public HemisphereConfigBuilder center( Point3f center ) {
+			cfg.center = center;
+			return this;
+		}
+		
+		public HemisphereConfigBuilder addLayer( LayerConfig lc ) {
+			cfg.layersConfigs.add(lc);
+			lc.setHemisphereId(cfg.getId());
+			return this;
+		}
+		
+		public HemisphereConfig build() {
+			return cfg;
+		}
+	}
+
+	public Point3f getCenter() {
+		return center;
+	}
+
+	public byte getId() {
+		return hemisphereId;
+	}
+
+	public List<LayerConfig> getLayersConfigs() {
+		return layersConfigs;
+	}
+}

@@ -8,20 +8,92 @@ import org.junit.jupiter.api.Test;
 
 import com.ebrain.core.builders.CorticalNeuronsBuilder;
 import com.ebrain.core.builders.SynapsesBuilder;
+import com.ebrain.core.configs.BrainConfig;
+import com.ebrain.core.configs.HemisphereConfig;
+import com.ebrain.core.configs.LayerConfig;
+import com.ebrain.core.models.Brain;
 import com.ebrain.core.models.CorticalNeurons;
 import com.ebrain.core.models.Synapses;
+import com.ebrain.core.utils.Point3f;
 
 public class TopologyTest {
 
 	@Test
-	void testBuilders() throws Exception {
+	void testLayerBuilders() throws Exception {
+		BrainConfig brainCfg = BrainConfig.newBuilder()
+			.addHemisphere( HemisphereConfig.newBuilder((byte)0) 
+				.center(new Point3f(-1, 1, 0))
+				.addLayer( LayerConfig.newBuilder((byte)0, 7.0f, 100)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)1, 6.0f,  90)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)2, 5.0f,  80)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)3, 4.0f,  70)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)4, 3.0f,  60)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)5, 2.0f,  50)
+						.inhibitorFreq(0.2f).build() )
+				.build()
+			)
+			.addHemisphere( HemisphereConfig.newBuilder((byte)1) 
+				.center(new Point3f(1, 1, 0))
+				.addLayer( LayerConfig.newBuilder((byte)0, 5.0f, 100)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)1, 4.0f,  90)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)2, 3.0f,  80)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)3, 2.0f,  70)
+						.inhibitorFreq(0.2f).build() )
+				.build()
+			)
+			.addHemisphere( HemisphereConfig.newBuilder((byte)2) 
+				.center(new Point3f(0, -1, 0))
+				.addLayer( LayerConfig.newBuilder((byte)0, 5.0f, 100)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)1, 4.0f,  90)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)2, 3.0f,  80)
+						.inhibitorFreq(0.2f).build() )
+				.addLayer( LayerConfig.newBuilder((byte)3, 2.0f,  70)
+						.inhibitorFreq(0.2f).build() )
+				.build()
+			).build();
+		
+		Brain brain = Brain.newBuilder( brainCfg ).build();
+		
+		assertEquals( 3, brain.getHemispheres().size() );
+		assertEquals( 6, brain.getHemispheres().get(0).getLayers().size() );
+		assertEquals( 4, brain.getHemispheres().get(1).getLayers().size() );
+		assertEquals( 4, brain.getHemispheres().get(2).getLayers().size() );
+		
+		assertEquals(   0, brain.getHemispheres().get(0).getLayers().get(0).getNeuronStartId());
+		assertEquals( 100, brain.getHemispheres().get(0).getLayers().get(1).getNeuronStartId());
+		assertEquals( 190, brain.getHemispheres().get(0).getLayers().get(2).getNeuronStartId());
+		assertEquals( 270, brain.getHemispheres().get(0).getLayers().get(3).getNeuronStartId());
+		assertEquals( 340, brain.getHemispheres().get(0).getLayers().get(4).getNeuronStartId());
+		assertEquals( 400, brain.getHemispheres().get(0).getLayers().get(5).getNeuronStartId());
+		assertEquals( 450, brain.getHemispheres().get(1).getLayers().get(0).getNeuronStartId());
+		assertEquals( 550, brain.getHemispheres().get(1).getLayers().get(1).getNeuronStartId());
+		assertEquals( 640, brain.getHemispheres().get(1).getLayers().get(2).getNeuronStartId());
+		assertEquals( 720, brain.getHemispheres().get(1).getLayers().get(3).getNeuronStartId());
+		assertEquals( 790, brain.getHemispheres().get(2).getLayers().get(0).getNeuronStartId());
+		assertEquals( 890, brain.getHemispheres().get(2).getLayers().get(1).getNeuronStartId());
+		assertEquals( 980, brain.getHemispheres().get(2).getLayers().get(2).getNeuronStartId());
+		assertEquals(1060, brain.getHemispheres().get(2).getLayers().get(3).getNeuronStartId());
+	}
+	
+	@Test
+	void testNeuronsAndSynapseBuilders() throws Exception {
 		int synapsesCount = 15;
 		int neuronsCount = 8;
 		
 		CorticalNeuronsBuilder nBld = CorticalNeurons.newBuilder(neuronsCount);
 		
 		for (int i=0; i<neuronsCount; i++) {
-			int layerId = (i<3)?0:(i<6)?1:2;
+			byte layerId = (byte)((i<3)?0:(i<6)?1:2);
 			nBld = nBld.position(0.0f+(i+1), 0.0f+(i+1), 0.0f+(i+1))
 				.firingRate(1.0f)
 				.layerId(layerId)
