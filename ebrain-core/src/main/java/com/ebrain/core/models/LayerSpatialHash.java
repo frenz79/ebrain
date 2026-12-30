@@ -37,10 +37,12 @@ public class LayerSpatialHash {
     		throw new IllegalArgumentException("Invalid cellScale");
     	}
     	
-    	double spacing = Maths.sqrt(4.0 * Maths.PI * radius / neuronCount);
-    	int gridSize =  Maths.max(1, (int)Math.ceil(2.0*radius/cellSize));
-    	
+    	double spacing = Maths.sqrt(4.0 * Maths.PI * radius * radius / neuronCount);
+    	    	
         this.cellSize = spacing * cellScale;
+        
+        int gridSize =  Maths.max(1, (int)Math.ceil(2.0*radius/cellSize));
+        
         this.cellsX = gridSize;
         this.cellsY = gridSize;
         this.cellsZ = gridSize;
@@ -54,11 +56,9 @@ public class LayerSpatialHash {
         this.maxY = center.y()+radius;
         this.maxZ = center.z()+radius;
 
-        int totalCells = (int) Math.ceil(2.0*radius/cellSize);
+        int totalCells = (int) Math.multiplyExact(Math.multiplyExact(cellsX, cellsY), cellsZ);
+        
         neurons = new IntList[totalCells];
-        for (int i = 0; i < totalCells; i++) {
-        	neurons[i] = new IntList();
-        }
     }
     
     /**
@@ -74,6 +74,10 @@ public class LayerSpatialHash {
         cz = Maths.clamp(cz, 0, cellsZ - 1);
 
         int idx = cellIndex(cx, cy, cz);
+        
+        if (neurons[idx]==null)
+        	neurons[idx] = new IntList();
+        
         neurons[idx].add(neuronId);
     }
     
@@ -90,7 +94,9 @@ public class LayerSpatialHash {
         cz = Maths.clamp(cz, 0, cellsZ - 1);
 
         int idx = cellIndex( cx, cy, cz);
-        return neurons[idx].toArray();
+        IntList list = neurons[idx];
+        
+        return list==null?new int[0] : list.toArray();
     }
 
     private int cellIndex( int x, int y, int z) {
