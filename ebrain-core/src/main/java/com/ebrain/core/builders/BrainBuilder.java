@@ -49,7 +49,7 @@ public class BrainBuilder {
 			for ( Layer l : e.getLayers()) {
 				populate(e.getHemisphereConfig(), l, brain.getNeurons(), neuronsCount );
 				l.setNeuronStartId(neuronsCount);
-				l.initialize();
+				l.initialize(e.getHemisphereConfig().getCenter());
 				neuronsCount += l.getNeuronsCount();
 			}
 		}

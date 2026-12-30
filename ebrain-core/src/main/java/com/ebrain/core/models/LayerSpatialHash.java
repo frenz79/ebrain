@@ -2,11 +2,12 @@ package com.ebrain.core.models;
 
 import com.ebrain.core.utils.IntList;
 import com.ebrain.core.utils.Maths;
+import com.ebrain.core.utils.Point3f;
 
 public class LayerSpatialHash {
 
 	// Grid parameters
-    public float cellSize;
+    public double cellSize;
     public int cellsX;
     public int cellsY;
     public int cellsZ;
@@ -25,22 +26,35 @@ public class LayerSpatialHash {
      * Initializes the spatial grid for a specific layer.
      * The bounding box is centered: [-R, +R].
      */
-    public void init( float cellSize, int cx, int cy, int cz, float radius) {
-        this.cellSize = cellSize;
-        this.cellsX = cx;
-        this.cellsY = cy;
-        this.cellsZ = cz;
+    public void init( int neuronCount, float radius, Point3f center, float cellScale) {
+    	if (neuronCount<=0) {
+    		throw new IllegalArgumentException("Invalid neuronCount");
+    	}
+    	if (radius<=0) {
+    		throw new IllegalArgumentException("Invalid radius");
+    	}
+    	if (cellScale<=0 ) {
+    		throw new IllegalArgumentException("Invalid cellScale");
+    	}
+    	
+    	double spacing = Maths.sqrt(4.0 * Maths.PI * radius / neuronCount);
+    	int gridSize =  Maths.max(1, (int)Math.ceil(2.0*radius/cellSize));
+    	
+        this.cellSize = spacing * cellScale;
+        this.cellsX = gridSize;
+        this.cellsY = gridSize;
+        this.cellsZ = gridSize;
 
         // Bounding box centrato
-        this.minX = -radius;
-        this.minY = -radius;
-        this.minZ = -radius;
+        this.minX = center.x()-radius;
+        this.minY = center.y()-radius;
+        this.minZ = center.z()-radius;
 
-        this.maxX = +radius;
-        this.maxY = +radius;
-        this.maxZ = +radius;
+        this.maxX = center.x()+radius;
+        this.maxY = center.y()+radius;
+        this.maxZ = center.z()+radius;
 
-        int totalCells = cx * cy * cz;
+        int totalCells = (int) Math.ceil(2.0*radius/cellSize);
         neurons = new IntList[totalCells];
         for (int i = 0; i < totalCells; i++) {
         	neurons[i] = new IntList();

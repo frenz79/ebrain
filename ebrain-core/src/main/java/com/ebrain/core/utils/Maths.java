@@ -9,11 +9,10 @@ public class Maths {
 	public static final double PI = FastMath.PI;
 	
 	public static final float distance(float x0, float y0, float z0, float x1, float y1, float z1) {
-		// p1.distance(p2);
-		return (float) net.jafama.FastMath.sqrtQuick( 
-				net.jafama.FastMath.pow2(x0 - x1) 
-				+ net.jafama.FastMath.pow2(y0 - y1) 
-				+ net.jafama.FastMath.pow2(z0 - z1));
+		return (float) Math.sqrt( 
+				FastMath.pow2(x0 - x1) 
+				+ FastMath.pow2(y0 - y1) 
+				+ FastMath.pow2(z0 - z1));
 	}
 
 	public static final float clamp(float v, float min, float max) {
@@ -69,6 +68,10 @@ public class Maths {
 	}
 	
 	public static final double pow(float v, double e) {
+		return FastMath.pow(v, e);
+	}
+	
+	public static final double powFast(float v, double e) {
 		return FastMath.powQuick(v, e);
 	}
 
@@ -80,6 +83,10 @@ public class Maths {
 		return FastMath.max(f, g);
 	}
 
+	public static final int max(int f, int g) {
+		return FastMath.max(f, g);
+	}
+	
 	public static final int min(int f, int g) {
 		return FastMath.min(f, g);
 	}
@@ -93,6 +100,10 @@ public class Maths {
 	}
 
 	public static final double sqrt(float f) {
+		return FastMath.sqrt(f);
+	}
+	
+	public static final double sqrtFast(float f) {
 		return FastMath.sqrtQuick(f);
 	}
 
@@ -101,15 +112,23 @@ public class Maths {
 	}
 
 	public static final double cos(float d) {
+		return FastMath.cos(d);
+	}
+	
+	public static final double cosFast(float d) {
 		return FastMath.cosQuick(d);
 	}
 
 	public static final double sin(float d) {
+		return Math.sin(d);
+	}
+	
+	public static final double sinFast(float d) {
 		return FastMath.sinQuick(d);
 	}
 
 	public static final double asin(float f) {
-		return FastMath.asin(f);
+		return Math.asin(f);
 	}
 
 	public static final double acos(float f) {
@@ -126,6 +145,10 @@ public class Maths {
 
 	public static final double sqrt(double d) {
 		return FastMath.sqrt(d);
+	}
+	
+	public static final double sqrtFast(double d) {
+		return FastMath.sqrtQuick(d);
 	}
 	
 	public static final boolean isPowerOfTwo(int n) {

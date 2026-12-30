@@ -2,6 +2,7 @@ package com.ebrain.core.models;
 
 import com.ebrain.core.builders.LayerBuilder;
 import com.ebrain.core.configs.LayerConfig;
+import com.ebrain.core.utils.Point3f;
 
 public class Layer {
 
@@ -15,9 +16,10 @@ public class Layer {
 		this.layerId = layerConfig.getLayerId();
 	}	
 
-	public void initialize() {
-		this.spatialHash = new LayerSpatialHash(); 
-		this.spatialHash.init(0, 0, 0, 0, 0);
+	public void initialize(Point3f center) {
+		this.spatialHash = new LayerSpatialHash();
+		float cellScale = 1.5f;
+		this.spatialHash.init(layerConfig.getNeurons(), layerConfig.getRadius(), center, cellScale);
 	}
 	
 	public static synchronized LayerBuilder newBuilder( LayerConfig layerConfig ) {

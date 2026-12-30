@@ -13,7 +13,10 @@ import com.ebrain.core.configs.HemisphereConfig;
 import com.ebrain.core.configs.LayerConfig;
 import com.ebrain.core.models.Brain;
 import com.ebrain.core.models.CorticalNeurons;
+import com.ebrain.core.models.Hemisphere;
+import com.ebrain.core.models.Layer;
 import com.ebrain.core.models.Synapses;
+import com.ebrain.core.utils.Maths;
 import com.ebrain.core.utils.Point3f;
 
 public class TopologyTest {
@@ -83,6 +86,27 @@ public class TopologyTest {
 		assertEquals( 890, brain.getHemispheres().get(2).getLayers().get(1).getNeuronStartId());
 		assertEquals( 980, brain.getHemispheres().get(2).getLayers().get(2).getNeuronStartId());
 		assertEquals(1060, brain.getHemispheres().get(2).getLayers().get(3).getNeuronStartId());
+		
+		for ( Hemisphere e : brain.getHemispheres() ) {
+			for ( Layer l : e.getLayers() ) {
+				for ( int n=l.getNeuronStartId(); n<l.getNeuronStartId() + l.getNeuronsCount(); n++) {
+					Point3f center = e.getHemisphereConfig().getCenter();
+					CorticalNeurons neurons = brain.getNeurons();
+					assertEquals(
+						l.getLayerConfig().getRadius(),
+						Maths.distance(
+							neurons.posX[n],
+							neurons.posY[n],
+							neurons.posZ[n], 
+							center.x(),
+							center.y(),
+							center.z()
+						),
+						0.0001f
+					);
+				}
+			}
+		}
 	}
 	
 	@Test
