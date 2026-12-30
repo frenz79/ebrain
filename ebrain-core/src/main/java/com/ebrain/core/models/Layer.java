@@ -21,12 +21,16 @@ public class Layer {
 		this.layerId = layerConfig.getLayerId();
 	}	
 
-	public void initialize(Point3f center) {
+	public void initialize(CorticalNeurons neurons, Point3f center) {
 		logger.info("initializing layer:{} center:{}", layerId, center);
 		this.spatialHash = new LayerSpatialHash();
 		float cellScale = 1.5f;
 		logger.info("using cellScale:{} building spatial hash",cellScale);
 		this.spatialHash.init(layerConfig.getNeurons(), layerConfig.getRadius(), center, cellScale);
+		
+		for (int n=getNeuronStartId(); n<getNeuronStartId()+getNeuronsCount(); n++) {
+			this.spatialHash.insertNeuron(n, neurons.posX[n], neurons.posY[n], neurons.posZ[n]);
+		}
 	}
 	
 	public static synchronized LayerBuilder newBuilder( LayerConfig layerConfig ) {

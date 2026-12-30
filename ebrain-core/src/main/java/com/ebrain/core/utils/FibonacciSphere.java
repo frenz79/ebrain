@@ -2,13 +2,12 @@ package com.ebrain.core.utils;
 
 public final class FibonacciSphere {
 
-	private final float gr;
 	private final float lambda;
 	private final int counter;
 	private final float radius;
 
 	public FibonacciSphere(int counter, float radius) {
-		this.gr = (float) (3-Maths.sqrt(5));
+		float gr = (float) (3-Maths.sqrt(5));
 		this.lambda = (float) (Maths.PI * gr);
 		this.counter = counter;
 		this.radius = radius;
