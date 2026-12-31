@@ -133,7 +133,8 @@ public class BrainBuilder {
 						break;							
 					}
 					
-					int[] neighbors = dstLayer.getSpatialHash().getNeighbors(xSearch, ySearch, zSearch, searchDistance);
+					int[] neighbors = dstLayer.getSpatialHash()
+							.getNeighbors(xSearch, ySearch, zSearch, searchDistance);
 					
 					for (int neighbor=0; neighbor<neighbors.length; neighbor++) {
 						int dstN = neighbors[neighbor];
@@ -153,7 +154,7 @@ public class BrainBuilder {
 							probability *= c.getInhibitoryTargetFactor();
 						}
 								
-						if ( rnd.nextFloat(0f, 1f)>probability ) {
+						if ( rnd.nextFloat()>=probability ) {
 							continue;
 						}
 
@@ -162,8 +163,9 @@ public class BrainBuilder {
 						float zDst = neurons.posZ[dstN];
 
 						float selectionDistance = Maths.distance(xSearch, ySearch, zSearch, xDst, yDst, zDst);
-						
-						float synapseLen = Maths.distance(xSrc, ySrc, zSrc, xDst, yDst, zDst);
+						float synapseLen = (srcLayer==dstLayer)
+							? selectionDistance 
+							: Maths.distance(xSrc, ySrc, zSrc, xDst, yDst, zDst);
 						
 						// use a tolerance to compensate approximation
 						if ( selectionDistance > searchDistance ) {

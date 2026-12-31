@@ -104,7 +104,34 @@ public class SpatialHash {
     }
     
     public int[] getNeighbors(float x, float y, float z, float searchDistance) {
-    	// TODO
-    	return null;
+    	if (searchDistance<=0)
+    		throw new IllegalArgumentException("Invalid searchDistance");
+    	
+    	int minCx = Maths.clamp((int)Math.floor((x - searchDistance - minX)/cellSize), 0, cellsX-1);
+    	int maxCx = Maths.clamp((int)Math.floor((x + searchDistance - minX)/cellSize), 0, cellsX-1);
+    	
+    	int minCy = Maths.clamp((int)Math.floor((y - searchDistance - minY)/cellSize), 0, cellsY-1);
+    	int maxCy = Maths.clamp((int)Math.floor((y + searchDistance - minY)/cellSize), 0, cellsY-1);
+
+    	int minCz = Maths.clamp((int)Math.floor((z - searchDistance - minZ)/cellSize), 0, cellsZ-1);
+    	int maxCz = Maths.clamp((int)Math.floor((z + searchDistance - minZ)/cellSize), 0, cellsZ-1);
+
+    	IntList result = new IntList();
+    	
+    	for (int cz=minCz; cz<maxCz; cz++) {
+    		for (int cy=minCy; cy<maxCy; cy++) {
+    			for (int cx=minCx; cx<maxCx; cx++) {
+    				IntList cell = neurons[cellIndex(cx, cy, cz)];
+    				if (cell==null) continue;
+    				
+    				int[] data = cell.getData();
+    				
+    				for (int i=0; i<cell.size(); i++) {
+    					result.add(data[i]);
+    				}
+    	    	}	
+        	}
+    	}
+    	return result.toArray();
     }
 }
