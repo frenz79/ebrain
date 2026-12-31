@@ -2,10 +2,16 @@ package com.ebrain.core.configs;
 
 public class ConnectivityConfig {
 
-	public static enum ConnectivityTragetPredicate {
+	public static enum TargetPredicate {
 		MIXED,
 		ONLY_INHIBITOR,
 		ONLY_EXCITATORY
+	}
+	
+	public static enum DistancePredicate {
+		ABSOLUTE_VALUE,
+		PERC_OF_SRC_LAYER_RADIUS,
+		PERC_OF_DST_LAYER_RADIUS,
 	}
 	
 	private byte srcHemisphere;
@@ -16,13 +22,17 @@ public class ConnectivityConfig {
 		
 	// Connection probability 0..1
 	private float connectivityFactor;
-	// Max distance 0..1 as perc of 2*radius
+	
+	// Max distance
 	private float connectivityDistance;
+	private DistancePredicate distancePredicate = DistancePredicate.PERC_OF_SRC_LAYER_RADIUS;
+	
 	// 0..1 when MIXED -> perc limiting inhibitory neurons targetting. 
 	// 1.0 means non limitations
-	private float inhibitoryTargetFactor;
+	// 0.5 would limit by 50% the probability of targetting an inhibitory neuron
+	private float inhibitoryTargetFactor = 1.0f;
 	// 
-	private ConnectivityTragetPredicate targetPredicate;
+	private TargetPredicate targetPredicate = TargetPredicate.MIXED;
 	
 	public float getConnectivityFactor() {
 		return connectivityFactor;
@@ -48,11 +58,11 @@ public class ConnectivityConfig {
 		this.inhibitoryTargetFactor = inhibitoryTargetFactor;
 	}
 	
-	public ConnectivityTragetPredicate getTargetPredicate() {
+	public TargetPredicate getTargetPredicate() {
 		return targetPredicate;
 	}
 	
-	public void setTargetPredicate(ConnectivityTragetPredicate targetPredicate) {
+	public void setTargetPredicate(TargetPredicate targetPredicate) {
 		this.targetPredicate = targetPredicate;
 	}
 
@@ -86,6 +96,14 @@ public class ConnectivityConfig {
 
 	public void setDstLayer(byte dstLayer) {
 		this.dstLayer = dstLayer;
+	}
+
+	public DistancePredicate getDistancePredicate() {
+		return distancePredicate;
+	}
+
+	public void setDistancePredicate(DistancePredicate distancePredicate) {
+		this.distancePredicate = distancePredicate;
 	}
 	
 }
