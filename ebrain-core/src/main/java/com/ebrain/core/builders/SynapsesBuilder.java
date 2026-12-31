@@ -43,12 +43,18 @@ public class SynapsesBuilder extends AbstractBuilder {
 		int srcLayer = this.neurons.getLayerId(srcNeuron);
 		int dstLayer = this.neurons.getLayerId(dstNeuron);
 		
+		int srcHemisphere = this.neurons.getHemisphereId(srcNeuron);
+		int dstHemisphere = this.neurons.getHemisphereId(dstNeuron);
+		
 		int srcBranchId = -1;
 		int dstBranchId = -1;
 		this.synapses.srcBranchId[id] = srcBranchId;
 		this.synapses.dstBranchId[id] = dstBranchId;
 		
-		if (srcLayer==EXTERNAL_LAYER_ID) {
+		if (srcHemisphere!=dstHemisphere) {
+			srcBranchId =  this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_INTERHEMISPHERE);
+			dstBranchId =  this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_INTERHEMISPHERE);
+		} else if (srcLayer==EXTERNAL_LAYER_ID) {
 			// IN_EXTERNAL
 			dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_EXTERNAL);
 		} else if (dstLayer==EXTERNAL_LAYER_ID) {

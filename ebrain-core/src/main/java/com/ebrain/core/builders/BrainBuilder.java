@@ -144,6 +144,36 @@ public class BrainBuilder {
 				float xSrc = neurons.posX[srcN];
 				float ySrc = neurons.posY[srcN];
 				float zSrc = neurons.posZ[srcN];
+				
+				float searchDistance = getSearchDistance(c, srcLayer, dstLayer);
+				
+				int[] neighbors = dstLayer.getSpatialHash()
+						.getNeighbors(xSrc, ySrc, zSrc, searchDistance);
+				
+				for (int neighbor=0; neighbor<neighbors.length; neighbor++) {
+					int dstN = neighbors[neighbor];
+					
+					if (srcN==dstN) continue;
+					if (!isValidNeuron(neurons, dstN, c.getTargetPredicate())) continue;
+					
+					float probability = getConnectionProbability(neurons, dstN, c);
+					float xDst = neurons.posX[dstN];
+					float yDst = neurons.posY[dstN];
+					float zDst = neurons.posZ[dstN];
+
+					float synapseLen = Maths.distance(xSrc, ySrc, zSrc, xDst, yDst, zDst);
+					
+					if ( synapseLen > searchDistance ) {
+						continue;
+					}					
+					if ( rnd.nextFloat()>=probability ) {
+						continue;
+					}
+					if ( synapses.computeIfAbsent(srcN, k -> new HashSet<>())
+						.add(new Synapse(dstN, synapseLen))) {
+						counter++;
+					}
+				}
 			}
 		}
 		
@@ -180,21 +210,7 @@ public class BrainBuilder {
 						zSearch = prj.z();
 					}
 					
-					float searchDistance = 0.0f;
-					
-					switch(c.getDistanceRule()) {
-					case ABSOLUTE_VALUE:
-						searchDistance = c.getConnectivityDistance();
-						break;
-					case PERC_OF_DST_LAYER_RADIUS:
-						searchDistance = c.getConnectivityDistance() * dstLayer.getLayerConfig().getRadius();
-						break;
-					case PERC_OF_SRC_LAYER_RADIUS:
-						searchDistance = c.getConnectivityDistance() * srcLayer.getLayerConfig().getRadius();
-						break;
-					default:
-						break;							
-					}
+					float searchDistance = getSearchDistance(c, srcLayer, dstLayer);
 					
 					int[] neighbors = dstLayer.getSpatialHash()
 							.getNeighbors(xSearch, ySearch, zSearch, searchDistance);
@@ -203,20 +219,9 @@ public class BrainBuilder {
 						int dstN = neighbors[neighbor];
 						
 						if (srcN==dstN) continue;
-						
-						boolean isInhibitory = neurons.isInhibitory(dstN);
-						
-						if ((c.getTargetPredicate()==TargetPredicate.ONLY_EXCITATORY && isInhibitory)
-							|| (c.getTargetPredicate()==TargetPredicate.ONLY_INHIBITOR && !isInhibitory)){
-							continue;
-						}
-						
-						float probability = c.getConnectivityFactor();
-						
-						if (c.getTargetPredicate()==TargetPredicate.MIXED && isInhibitory) {
-							probability *= c.getInhibitoryTargetFactor();
-						}
-
+						if (!isValidNeuron(neurons, dstN, c.getTargetPredicate())) continue;
+												
+						float probability = getConnectionProbability(neurons, dstN, c);
 						float xDst = neurons.posX[dstN];
 						float yDst = neurons.posY[dstN];
 						float zDst = neurons.posZ[dstN];
@@ -228,12 +233,10 @@ public class BrainBuilder {
 						
 						if ( selectionDistance > searchDistance ) {
 							continue;
-						}
-						
+						}						
 						if ( rnd.nextFloat()>=probability ) {
 							continue;
 						}
-
 						if ( synapses.computeIfAbsent(srcN, k -> new HashSet<>())
 							.add(new Synapse(dstN, synapseLen))) {
 							counter++;
@@ -243,6 +246,44 @@ public class BrainBuilder {
 			}			
 		}
 		return new SynapseTempContainer(counter, synapses);
+	}
+
+	private float getConnectionProbability(CorticalNeurons neurons, int dstN,ConnectivityConfig c ){
+		float probability = c.getConnectivityFactor();
+		
+		if (c.getTargetPredicate()==TargetPredicate.MIXED && neurons.isInhibitory(dstN)) {
+			probability *= c.getInhibitoryTargetFactor();
+		}
+		return probability;
+	}
+	
+	private boolean isValidNeuron(CorticalNeurons neurons, int dstN, TargetPredicate tp) {
+		boolean isInhibitory = neurons.isInhibitory(dstN);
+		
+		if ((tp==TargetPredicate.ONLY_EXCITATORY && isInhibitory)
+			|| (tp==TargetPredicate.ONLY_INHIBITOR && !isInhibitory)){
+			return false;
+		}
+		return true;
+	}		
+	
+	private float getSearchDistance(ConnectivityConfig c, Layer srcLayer, Layer dstLayer) {
+		float searchDistance = 0.0f;
+		
+		switch(c.getDistanceRule()) {
+		case ABSOLUTE_VALUE:
+			searchDistance = c.getConnectivityDistance();
+			break;
+		case PERC_OF_DST_LAYER_RADIUS:
+			searchDistance = c.getConnectivityDistance() * dstLayer.getLayerConfig().getRadius();
+			break;
+		case PERC_OF_SRC_LAYER_RADIUS:
+			searchDistance = c.getConnectivityDistance() * srcLayer.getLayerConfig().getRadius();
+			break;
+		default:
+			break;							
+		}
+		return searchDistance;
 	}
 	
 	private Point3f projectNeuron(float xDst, float yDst, float zDst, Point3f center, Layer dstLayer) {
