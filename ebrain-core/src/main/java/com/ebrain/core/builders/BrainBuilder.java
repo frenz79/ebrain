@@ -64,12 +64,28 @@ public class BrainBuilder {
 			}
 		}
 		
-		logger.info("Creating Synapses");		
-		SynapseTempContainer synapses = buildSynapses( brain );
+		logger.info("Creating Intra-Hemisphere Synapses");		
+		SynapseTempContainer intraSynapses = buildIntraSynapses( brain );
+		logger.info("Created:{} Synapses", intraSynapses.counter());	
 		
-		logger.info("Storing into Synapses SOA");
-		SynapsesBuilder synBld = Synapses.newBuilder(synapses.counter(), neurons);
-		for ( Entry<Integer, Set<Synapse>> e : synapses.synapses.entrySet() ) {
+		logger.info("Creating Extra-Hemisphere Synapses");		
+		SynapseTempContainer extraSynapses = buildExtraSynapses( brain );
+		logger.info("Created:{} Synapses", extraSynapses.counter());
+		
+		logger.info("Merging and storing into Synapses SOA");
+		SynapsesBuilder synBld = Synapses.newBuilder(intraSynapses.counter() + extraSynapses.counter(), neurons);
+		synBld = store(intraSynapses, synBld, brain);
+		synBld = store(extraSynapses, synBld, brain);
+		
+		brain.setSynapses(synBld.build());
+		
+		logger.info("eBrain built!");
+		return brain;
+	}
+
+	private SynapsesBuilder store(SynapseTempContainer synapses, SynapsesBuilder synBld, Brain brain) {
+		CorticalNeurons neurons = brain.getNeurons();
+		for ( Entry<Integer, Set<Synapse>> e : synapses.synapses().entrySet() ) {
 			for ( Synapse syn : e.getValue() ) {
 				byte dstHemisphere = neurons.getHemisphereId(syn.dstNeuron());
 				byte dstLayer = neurons.getLayerId(syn.dstNeuron());
@@ -80,10 +96,7 @@ public class BrainBuilder {
 				synBld = synBld.link(e.getKey(), syn.dstNeuron(), syn.distance(), nearDistanceThreshold).next();	
 			}
 		}
-		brain.setSynapses(synBld.build());
-		
-		logger.info("eBrain built!");
-		return brain;
+		return synBld;
 	}
 
 	static record SynapseTempContainer (
@@ -111,14 +124,39 @@ public class BrainBuilder {
 		}/**/
 	}
 	
-	private SynapseTempContainer buildSynapses(Brain brain) {
+	private SynapseTempContainer buildExtraSynapses(Brain brain) {
 		CorticalNeurons neurons = brain.getNeurons();
 		
 		// Temporary local collection
 		Map<Integer,Set<Synapse>> synapses = new HashMap<>();
 		int counter = 0;
 		
-		// SynapsesBuilder synBld = Synapses.newBuilder(neuronsCount, neuronsCount, brain.getNeurons());
+		for ( ConnectivityConfig c : cfg.getHemispheresConnectivityConfigs() ) {
+			Hemisphere srcE = brain.getHemisphere( c.getSrcHemisphere() );
+			Hemisphere dstE = brain.getHemisphere( c.getDstHemisphere() );
+			
+			Layer srcLayer = srcE.getLayer( c.getSrcLayer() );
+			Layer dstLayer = dstE.getLayer( c.getDstLayer() );
+			
+			int startId = srcLayer.getNeuronStartId();
+			
+			for ( int srcN = startId; srcN < startId + srcLayer.getNeuronsCount(); srcN++ ) {
+				float xSrc = neurons.posX[srcN];
+				float ySrc = neurons.posY[srcN];
+				float zSrc = neurons.posZ[srcN];
+			}
+		}
+		
+		return new SynapseTempContainer(counter, synapses);
+	}
+	
+	private SynapseTempContainer buildIntraSynapses(Brain brain) {
+		CorticalNeurons neurons = brain.getNeurons();
+		
+		// Temporary local collection
+		Map<Integer,Set<Synapse>> synapses = new HashMap<>();
+		int counter = 0;
+		
 		for ( Hemisphere e : brain.getHemispheres() ) {
 			for ( ConnectivityConfig c : e.getHemisphereConfig().getConnectivityConfigs() ) {
 				Layer srcLayer = e.getLayer( c.getSrcLayer() );

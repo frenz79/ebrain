@@ -6,11 +6,14 @@ public enum SynapticBranchType {
 	OUT_EXTERNAL(2),
     OUT_FEEDFORWARD(3),
     OUT_FEEDBACK(4),
-    IN_FEEDFORWARD(5),
-    IN_NEAR(6),
-	IN_FAR(7),
-	IN_EXTERNAL(8),
-    IN_FEEDBACK(9)
+    OUT_INTERHEMISPHERE(5),
+    
+    IN_FEEDFORWARD(6),
+    IN_NEAR(7),
+	IN_FAR(8),
+	IN_EXTERNAL(9),
+    IN_FEEDBACK(10),
+    IN_INTERHEMISPHERE(11)
     ;
    
 	private final int code;
@@ -24,6 +27,6 @@ public enum SynapticBranchType {
 	}
 
 	public static int count() {
-		return 10;
+		return 12;
 	}
 }
