@@ -180,28 +180,28 @@ public class TopologyTest {
 		}
 		nBld.build();
 		
-		SynapsesBuilder sBld = Synapses.newBuilder(1.0f, synapsesCount, nBld.getNeurons());
+		SynapsesBuilder sBld = Synapses.newBuilder(synapsesCount, nBld.getNeurons());
 		
-		sBld = sBld.link(0, 3).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(0, 4).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(0, 5).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(0, 3, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(0, 4, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(0, 5, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
 		
-		sBld = sBld.link(1, 3).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(1, 4).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(1, 5).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(1, 3, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(1, 4, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(1, 5, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
 		
-		sBld = sBld.link(2, 3).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(2, 4).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(2, 5).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(2, 3, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(2, 4, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(2, 5, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
 		
-		sBld = sBld.link(3, 6).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(3, 7).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(3, 6, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(3, 7, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
 		
-		sBld = sBld.link(4, 6).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(4, 7).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(4, 6, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(4, 7, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
 		
-		sBld = sBld.link(5, 6).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(5, 7).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f) .next();
+		sBld = sBld.link(5, 6, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.link(5, 7, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f) .next();
 		
 		sBld.build();
 		

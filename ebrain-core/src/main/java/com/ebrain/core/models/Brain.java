@@ -40,4 +40,8 @@ public class Brain {
 	public List<Hemisphere> getHemispheres() {
 		return hemispheres;
 	}
+	
+	public Hemisphere getHemisphere(byte l) {
+		return hemispheres.stream().filter( p -> p.getHemisphereId()==l).findFirst().get();
+	}
 }

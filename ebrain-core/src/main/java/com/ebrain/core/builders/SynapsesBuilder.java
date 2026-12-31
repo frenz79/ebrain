@@ -10,26 +10,24 @@ public class SynapsesBuilder extends AbstractBuilder {
 
 	public static final int EXTERNAL_LAYER_ID = 31;
 	
-    private final float nearDistanceThreshold;
 	private final Synapses synapses;
 	private final CorticalNeurons neurons;
 	private final SynapticBranches synapticBranches;
 	
 	private boolean built = false;
 	
-	SynapsesBuilder( float nearDistanceThreshold, Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches, int id ) {
+	SynapsesBuilder( Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches, int id ) {
 		super(id);
 		this.synapses = synapses;
 		this.neurons = neurons;
 		this.synapticBranches = synapticBranches;
-		this.nearDistanceThreshold = nearDistanceThreshold;
 	}
 	
-	public SynapsesBuilder( float nearDistanceThreshold, Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches ) {
-		this(nearDistanceThreshold, synapses, neurons, synapticBranches, 0);
+	public SynapsesBuilder( Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches ) {
+		this(synapses, neurons, synapticBranches, 0);
 	}
 	
-	public SynapsesBuilder link( int srcNeuron, int dstNeuron ) {
+	public SynapsesBuilder link( int srcNeuron, int dstNeuron, float nearDistanceThreshold ) {
 		this.synapses.srcNeuronId[id] = srcNeuron;
 		this.synapses.dstNeuronId[id] = dstNeuron;	
 
@@ -51,7 +49,7 @@ public class SynapsesBuilder extends AbstractBuilder {
 			// OUT_EXTERNAL
 			srcBranchId = this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_EXTERNAL);
 		} else if (srcLayer==dstLayer) {			 
-			if (distance>this.nearDistanceThreshold){
+			if (distance>nearDistanceThreshold){
 				// FAR
 				srcBranchId = this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_FAR);
 				dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_FAR);
@@ -107,7 +105,7 @@ public class SynapsesBuilder extends AbstractBuilder {
 		if (built==true)
 			throw new IllegalStateException("Builder already built");
 
-		return new SynapsesBuilder(nearDistanceThreshold, synapses, neurons, synapticBranches, id+1);
+		return new SynapsesBuilder( synapses, neurons, synapticBranches, id+1);
 	}
 	
 	public SynapsesBuilder build() {
@@ -121,9 +119,5 @@ public class SynapsesBuilder extends AbstractBuilder {
 
 	public CorticalNeurons getNeurons() {
 		return neurons;
-	}
-
-	public float getNearDistanceThreshold() {
-		return nearDistanceThreshold;
 	}
 }

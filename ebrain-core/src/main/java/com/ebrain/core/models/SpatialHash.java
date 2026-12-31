@@ -134,4 +134,8 @@ public class SpatialHash {
     	}
     	return result.toArray();
     }
+
+	public double getCellSize() {
+		return cellSize;
+	}
 }

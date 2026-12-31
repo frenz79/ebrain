@@ -45,4 +45,8 @@ public class Hemisphere {
 	public Layer getLayer(byte l) {
 		return layers.stream().filter( p -> p.getLayerId()==l).findFirst().get();
 	}
+
+	public byte getHemisphereId() {
+		return hemisphereConfig.getId();
+	}
 }

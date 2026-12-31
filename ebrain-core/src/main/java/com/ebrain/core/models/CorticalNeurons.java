@@ -56,7 +56,11 @@ public class CorticalNeurons {
 		hemisphereId[neuronId] = h;
 	}
 
-	public int getLayerId(int neuronId) {
+	public byte getHemisphereId(int neuronId) {
+		return hemisphereId[neuronId];
+	}
+	
+	public byte getLayerId(int neuronId) {
 		return layerId[neuronId];
 	}
 	

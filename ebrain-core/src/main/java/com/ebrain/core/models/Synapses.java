@@ -57,9 +57,8 @@ public final class Synapses {
         flags = new byte[totalSynapses];
     }
     
-	public static synchronized SynapsesBuilder newBuilder(float nearDistanceThreshold, int totalSynapses, CorticalNeurons neurons) {
+	public static synchronized SynapsesBuilder newBuilder( int totalSynapses, CorticalNeurons neurons) {
 		return new SynapsesBuilder(
-			nearDistanceThreshold, 
 			new Synapses(totalSynapses), 
 			neurons, 
 			new SynapticBranches(neurons.getTotalNeurons()));
