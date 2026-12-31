@@ -13,7 +13,7 @@ public class Layer {
 	
 	private final byte layerId;
 	private final LayerConfig layerConfig;
-	private LayerSpatialHash spatialHash;
+	private SpatialHash spatialHash;
 	private int neuronStartId = -1;
 	
 	public Layer(LayerConfig layerConfig) {
@@ -23,7 +23,7 @@ public class Layer {
 
 	public void initialize(CorticalNeurons neurons, Point3f center) {
 		logger.info("initializing layer:{} center:{}", layerId, center);
-		this.spatialHash = new LayerSpatialHash();
+		this.spatialHash = new SpatialHash();
 		float cellScale = 1.5f;
 		logger.info("using cellScale:{} building spatial hash",cellScale);
 		this.spatialHash.init(layerConfig.getNeurons(), layerConfig.getRadius(), center, cellScale);
@@ -41,11 +41,11 @@ public class Layer {
 		return layerId;
 	}
 
-	public LayerSpatialHash getSpatialHash() {
+	public SpatialHash getSpatialHash() {
 		return spatialHash;
 	}
 
-	public void setSpatialHash(LayerSpatialHash spatialHash) {
+	public void setSpatialHash(SpatialHash spatialHash) {
 		this.spatialHash = spatialHash;
 	}
 

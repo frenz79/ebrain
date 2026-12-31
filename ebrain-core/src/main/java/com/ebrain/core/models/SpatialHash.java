@@ -4,7 +4,7 @@ import com.ebrain.core.utils.IntList;
 import com.ebrain.core.utils.Maths;
 import com.ebrain.core.utils.Point3f;
 
-public class LayerSpatialHash {
+public class SpatialHash {
 
 	// Grid parameters
     public double cellSize;
@@ -18,7 +18,7 @@ public class LayerSpatialHash {
     
     public IntList[] neurons;
     
-	public LayerSpatialHash() {
+	public SpatialHash() {
 		
 	}
 	
