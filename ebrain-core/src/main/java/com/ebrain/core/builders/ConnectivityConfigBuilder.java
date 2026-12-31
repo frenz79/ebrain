@@ -33,7 +33,7 @@ public class ConnectivityConfigBuilder {
 	}
 	
 	public ConnectivityConfigBuilder distance( DistanceRule distanceRule, float connectivityDistance ) {
-		if (distanceRule!=DistanceRule.ABSOLUTE_VALUE && connectivityDistance<0 || connectivityDistance>1)
+		if (distanceRule!=DistanceRule.ABSOLUTE_VALUE && (connectivityDistance<0 || connectivityDistance>1))
 			throw new IllegalArgumentException("connectivityDistance must be [0..1] when DistanceRule!=ABSOLUTE_VALUE");
 
 		this.cfg.setDistanceRule(distanceRule);
@@ -41,11 +41,11 @@ public class ConnectivityConfigBuilder {
 		return this;
 	}
 	
-	public ConnectivityConfigBuilder targetPredicate( TargetPredicate p, float inhibitoryTargetFactor ) {
-		if (p!=TargetPredicate.MIXED)
-			throw new IllegalArgumentException("inhibitoryTargetFactor param accepted only for TargetPredicate=MIXED");
-		
-		this.cfg.setTargetPredicate(p);
+	public ConnectivityConfigBuilder mixedTargetPredicate(float inhibitoryTargetFactor ) {	
+		if (inhibitoryTargetFactor<0 || inhibitoryTargetFactor>1)
+			throw new IllegalArgumentException("inhibitoryTargetFactor must be [0..1]");
+
+		this.cfg.setTargetPredicate(TargetPredicate.MIXED);
 		this.cfg.setInhibitoryTargetFactor(inhibitoryTargetFactor);
 		return this;
 	}
