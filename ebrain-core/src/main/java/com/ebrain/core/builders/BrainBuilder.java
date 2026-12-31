@@ -106,79 +106,93 @@ public class BrainBuilder {
 					float ySrc = neurons.posY[srcN];
 					float zSrc = neurons.posZ[srcN];
 					
-					float xDst = neurons.posX[srcN];
-					float yDst = neurons.posY[srcN];
-					float zDst = neurons.posZ[srcN];
+					float xSearch = neurons.posX[srcN];
+					float ySearch = neurons.posY[srcN];
+					float zSearch = neurons.posZ[srcN];
 					
 					if (srcLayer!=dstLayer) {
-						Point3f prj = projectNeuron(xDst, yDst, zDst, srcLayer, dstLayer);
-						xDst = prj.x();
-						yDst = prj.y();
-						zDst = prj.z();
-					}	
-					int[] neighbors = dstLayer.getSpatialHash().getNeighbors(xDst, yDst, zDst);
+						Point3f prj = projectNeuron(xSearch, ySearch, zSearch, e.getHemisphereConfig().getCenter(), dstLayer);
+						xSearch = prj.x();
+						ySearch = prj.y();
+						zSearch = prj.z();
+					}
+					
+					float searchDistance = 0.0f;
+					
+					switch(c.getDistanceRule()) {
+					case ABSOLUTE_VALUE:
+						searchDistance = c.getConnectivityDistance();
+						break;
+					case PERC_OF_DST_LAYER_RADIUS:
+						searchDistance = c.getConnectivityDistance() * dstLayer.getLayerConfig().getRadius();
+						break;
+					case PERC_OF_SRC_LAYER_RADIUS:
+						searchDistance = c.getConnectivityDistance() * srcLayer.getLayerConfig().getRadius();
+						break;
+					default:
+						break;							
+					}
+					
+					int[] neighbors = dstLayer.getSpatialHash().getNeighbors(xSearch, ySearch, zSearch, searchDistance);
 					
 					for (int neighbor=0; neighbor<neighbors.length; neighbor++) {
 						int dstN = neighbors[neighbor];
+						
+						if (srcN==dstN) continue;
+						
 						boolean isInhibitory = neurons.isInhibitory(dstN);
 						
 						if ((c.getTargetPredicate()==TargetPredicate.ONLY_EXCITATORY && isInhibitory)
 							|| (c.getTargetPredicate()==TargetPredicate.ONLY_INHIBITOR && !isInhibitory)){
 							continue;
 						}
-											
-						if ( rnd.nextFloat(0f, 1f)>c.getConnectivityFactor() ) {
+						
+						float probability = c.getConnectivityFactor();
+						
+						if (c.getTargetPredicate()==TargetPredicate.MIXED && isInhibitory) {
+							probability *= c.getInhibitoryTargetFactor();
+						}
+								
+						if ( rnd.nextFloat(0f, 1f)>probability ) {
 							continue;
 						}
 
-						float maxDistance = 0.0f;
-						xDst = neurons.posX[dstN];
-						yDst = neurons.posY[dstN];
-						zDst = neurons.posZ[dstN];
+						float xDst = neurons.posX[dstN];
+						float yDst = neurons.posY[dstN];
+						float zDst = neurons.posZ[dstN];
 
-						switch(c.getDistanceRule()) {
-						case ABSOLUTE_VALUE:
-							maxDistance = c.getConnectivityDistance();
-							break;
-						case PERC_OF_DST_LAYER_RADIUS:
-							maxDistance = c.getConnectivityDistance() * dstLayer.getLayerConfig().getRadius();
-							break;
-						case PERC_OF_SRC_LAYER_RADIUS:
-							maxDistance = c.getConnectivityDistance() * srcLayer.getLayerConfig().getRadius();
-							break;
-						default:
-							break;							
-						}
-
-						float distanceApprox = Maths.distanceFast(xSrc, ySrc, zSrc, xDst, yDst, zDst);
+						float selectionDistance = Maths.distance(xSearch, ySearch, zSearch, xDst, yDst, zDst);
+						
+						float synapseLen = Maths.distance(xSrc, ySrc, zSrc, xDst, yDst, zDst);
 						
 						// use a tolerance to compensate approximation
-						if ( distanceApprox*0.95f > maxDistance ) {
+						if ( selectionDistance > searchDistance ) {
 							continue;
 						}
 
-						synapses.putIfAbsent(srcN, new HashSet<>());
-						synapses.get(srcN).add(new Synapse(dstN, distanceApprox));
+						synapses.computeIfAbsent(srcN, k -> new HashSet<>())
+							.add(new Synapse(dstN, synapseLen));
 					}
 				}
 			}			
 		}
 	}
 	
-	private Point3f projectNeuron(float xDst, float yDst, float zDst, Layer srcLayer, Layer dstLayer) {
-		// Sphere projection
-		float u = (xDst + 0.5f); // 0..1
-		float v = (yDst + 0.5f); // 0..1
+	private Point3f projectNeuron(float xDst, float yDst, float zDst, Point3f center, Layer dstLayer) {
+		double dx = (double)xDst - center.x();
+		double dy = (double)yDst - center.y();
+		double dz = (double)zDst - center.z();
+		double len = Maths.sqrt(dx*dx + dy*dy + dz*dz);
 
-		float theta = (float)(2 * Maths.PI * u);     // longitude
-		float phi   = (float)(Maths.PI * (v - 0.5)); // latitude
-		float cosPhi = (float)Maths.cos(phi);
+		if (len==0)
+			throw new IllegalArgumentException("Cannot project neuron to the center");
 
-		float radius = dstLayer.getLayerConfig().getRadius();
-		float x = (float)(cosPhi * Maths.cos(theta) * radius);
-		float y = (float)(cosPhi * Maths.sin(theta) * radius);
-		float z = (float)(Maths.sin(phi) * radius);
-		return new Point3f(x,y,z);
+		double scale = dstLayer.getLayerConfig().getRadius() / len;
+
+		return new Point3f(
+			(float)(center.x() + dx * scale),
+			(float)(center.y() + dy * scale),
+			(float)(center.z() + dz * scale));
 	}
 
 	private Hemisphere buildHemisphere( HemisphereConfig eCfg, int neuronsIdStart ) {

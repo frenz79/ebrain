@@ -102,4 +102,9 @@ public class SpatialHash {
     private int cellIndex( int x, int y, int z) {
         return (z * cellsY + y) * cellsX + x;
     }
+    
+    public int[] getNeighbors(float x, float y, float z, float searchDistance) {
+    	// TODO
+    	return null;
+    }
 }
