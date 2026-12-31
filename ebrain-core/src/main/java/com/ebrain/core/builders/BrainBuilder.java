@@ -77,9 +77,10 @@ public class BrainBuilder {
 						.getLayer(dstLayer)
 						.getSpatialHash()
 						.getCellSize();
-				synBld.link(e.getKey(), syn.dstNeuron(), nearDistanceThreshold);	
+				synBld = synBld.link(e.getKey(), syn.dstNeuron(), syn.distance(), nearDistanceThreshold).next();	
 			}
 		}
+		brain.setSynapses(synBld.build());
 		
 		logger.info("eBrain built!");
 		return brain;
@@ -177,10 +178,6 @@ public class BrainBuilder {
 						if (c.getTargetPredicate()==TargetPredicate.MIXED && isInhibitory) {
 							probability *= c.getInhibitoryTargetFactor();
 						}
-								
-						if ( rnd.nextFloat()>=probability ) {
-							continue;
-						}
 
 						float xDst = neurons.posX[dstN];
 						float yDst = neurons.posY[dstN];
@@ -191,8 +188,11 @@ public class BrainBuilder {
 							? selectionDistance 
 							: Maths.distance(xSrc, ySrc, zSrc, xDst, yDst, zDst);
 						
-						// use a tolerance to compensate approximation
 						if ( selectionDistance > searchDistance ) {
+							continue;
+						}
+						
+						if ( rnd.nextFloat()>=probability ) {
 							continue;
 						}
 

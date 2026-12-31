@@ -28,12 +28,16 @@ public class SynapsesBuilder extends AbstractBuilder {
 	}
 	
 	public SynapsesBuilder link( int srcNeuron, int dstNeuron, float nearDistanceThreshold ) {
-		this.synapses.srcNeuronId[id] = srcNeuron;
-		this.synapses.dstNeuronId[id] = dstNeuron;	
-
 		float distance = Maths.distance(
 				neurons.posX[srcNeuron], neurons.posY[srcNeuron], neurons.posZ[srcNeuron], 
 				neurons.posX[dstNeuron], neurons.posY[dstNeuron], neurons.posZ[dstNeuron]);
+		
+		return link( srcNeuron, dstNeuron, distance, nearDistanceThreshold );
+	}
+	
+	public SynapsesBuilder link( int srcNeuron, int dstNeuron, float distance, float nearDistanceThreshold ) {
+		this.synapses.srcNeuronId[id] = srcNeuron;
+		this.synapses.dstNeuronId[id] = dstNeuron;	
 		
 		this.synapses.length[id] = distance;
 		int srcLayer = this.neurons.getLayerId(srcNeuron);
@@ -108,9 +112,9 @@ public class SynapsesBuilder extends AbstractBuilder {
 		return new SynapsesBuilder( synapses, neurons, synapticBranches, id+1);
 	}
 	
-	public SynapsesBuilder build() {
+	public Synapses build() {
 		this.built = true;
-		return this;
+		return synapses;
 	}
 
 	public Synapses getSynapses() {
