@@ -3,11 +3,16 @@ package com.ebrain.core.configs;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.ebrain.core.builders.ConnectivityConfigBuilder;
+import com.ebrain.core.configs.LayerConfig.LayerConfigBuilder;
 import com.ebrain.core.utils.Point3f;
 
 public class HemisphereConfig {
 
 	private List<LayerConfig> layersConfigs = new ArrayList<>();
+	
+	private List<ConnectivityConfig> connectivityConfigs = new ArrayList<>();
+		
 	private Point3f center;
 	private final byte hemisphereId;
 	
@@ -33,8 +38,23 @@ public class HemisphereConfig {
 			return this;
 		}
 		
+		public HemisphereConfigBuilder addLayer( LayerConfigBuilder lc ) {
+			return addLayer(lc.build());
+		}
+		
 		public HemisphereConfigBuilder addLayer( LayerConfig lc ) {
 			cfg.layersConfigs.add(lc);
+			return this;
+		}
+		
+		public HemisphereConfigBuilder addConnectivity( ConnectivityConfigBuilder cc ) {
+			return addConnectivity(cc.build());
+		}
+		
+		public HemisphereConfigBuilder addConnectivity( ConnectivityConfig cc ) {
+			cc.setDstHemisphere(cfg.hemisphereId);
+			cc.setSrcHemisphere(cfg.hemisphereId);
+			cfg.connectivityConfigs.add(cc);
 			return this;
 		}
 		

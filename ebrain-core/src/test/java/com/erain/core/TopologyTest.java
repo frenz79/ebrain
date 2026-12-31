@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import com.ebrain.core.builders.CorticalNeuronsBuilder;
 import com.ebrain.core.builders.SynapsesBuilder;
 import com.ebrain.core.configs.BrainConfig;
+import com.ebrain.core.configs.ConnectivityConfig;
+import com.ebrain.core.configs.ConnectivityConfig.DistanceRule;
 import com.ebrain.core.configs.HemisphereConfig;
 import com.ebrain.core.configs.LayerConfig;
 import com.ebrain.core.models.Brain;
@@ -21,6 +23,49 @@ import com.ebrain.core.utils.Point3f;
 
 public class TopologyTest {
 
+	@Test
+	void testLayersConnectivity() throws Exception {
+		BrainConfig brainCfg = BrainConfig.newBuilder()
+			.addHemisphere( HemisphereConfig.newBuilder((byte)0) 
+				.center(new Point3f(-1, 1, 0))
+				.addLayer( LayerConfig.newBuilder((byte)0, 7.0f, 100)
+						.inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)1, 6.0f,  90)
+						.inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)2, 5.0f,  80)
+						.inhibitorFreq(0.2f) )
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.same((byte)0,(byte)0)
+					.radius(0.3f)
+					.factor(0.3f)	
+				)
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.src((byte)0,(byte)0).dst((byte)0,(byte)1)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.3f)	
+				)
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.src((byte)0,(byte)0).dst((byte)0,(byte)2)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.3f)	
+				)
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.same((byte)0,(byte)1)
+					.radius(0.3f)
+					.factor(0.3f)	
+				)
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.src((byte)0,(byte)1).dst((byte)0,(byte)2)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.3f)	
+				)
+				.build()
+			).build();
+		
+		Brain brain = Brain.newBuilder( brainCfg ).build();
+		
+	}
+	
 	@Test
 	void testLayerBuilders() throws Exception {
 		BrainConfig brainCfg = BrainConfig.newBuilder()

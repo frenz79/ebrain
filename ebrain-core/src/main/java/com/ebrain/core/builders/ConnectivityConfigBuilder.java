@@ -12,6 +12,30 @@ public class ConnectivityConfigBuilder {
 		this.cfg = new ConnectivityConfig();
 	}
 	
+	public ConnectivityConfigBuilder same( byte hemisphereId, byte layerId ) {
+		this.cfg.setSrcLayer(layerId);
+		this.cfg.setDstLayer(layerId);
+		this.cfg.setSrcHemisphere(hemisphereId);
+		this.cfg.setDstHemisphere(hemisphereId);
+		return this;
+	}
+	
+	public ConnectivityConfigBuilder sameHemisphere( byte hemisphereId ) {
+		this.cfg.setSrcHemisphere(hemisphereId);
+		this.cfg.setDstHemisphere(hemisphereId);
+		return this;
+	}
+	
+	public ConnectivityConfigBuilder srcLayer( byte layerId ) {
+		this.cfg.setSrcLayer(layerId);
+		return this;
+	}
+	
+	public ConnectivityConfigBuilder dstLayer( byte layerId ) {
+		this.cfg.setDstLayer(layerId);
+		return this;
+	}
+	
 	public ConnectivityConfigBuilder src( byte hemisphereId, byte layerId ) {
 		this.cfg.setSrcHemisphere(hemisphereId);
 		this.cfg.setSrcLayer(layerId);
@@ -29,6 +53,18 @@ public class ConnectivityConfigBuilder {
 			throw new IllegalArgumentException("connectivityFactor must be [0..1]");
 
 		this.cfg.setConnectivityFactor(connectivityFactor);
+		return this;
+	}
+	
+	public ConnectivityConfigBuilder radius( float connectivityDistance ) {
+		if (connectivityDistance<0 || connectivityDistance>1)
+			throw new IllegalArgumentException("connectivityDistance must be [0..1] when DistanceRule!=ABSOLUTE_VALUE");
+		
+		if (this.cfg.getSrcLayer()!=this.cfg.getDstLayer() || this.cfg.getSrcHemisphere()!=this.cfg.getDstHemisphere())
+			throw new IllegalArgumentException("Layer must be the same when builder uses radius() method");
+		
+		this.cfg.setDistanceRule(DistanceRule.PERC_OF_SRC_LAYER_RADIUS);
+		this.cfg.setConnectivityDistance(connectivityDistance);
 		return this;
 	}
 	
