@@ -51,15 +51,15 @@ public class SynapsesBuilder extends AbstractBuilder {
 		this.synapses.srcBranchId[id] = srcBranchId;
 		this.synapses.dstBranchId[id] = dstBranchId;
 		
-		if (srcHemisphere!=dstHemisphere) {
-			srcBranchId =  this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_INTERHEMISPHERE);
-			dstBranchId =  this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_INTERHEMISPHERE);
-		} else if (srcLayer==EXTERNAL_LAYER_ID) {
+		if (srcLayer==EXTERNAL_LAYER_ID) {
 			// IN_EXTERNAL
 			dstBranchId = this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_EXTERNAL);
 		} else if (dstLayer==EXTERNAL_LAYER_ID) {
 			// OUT_EXTERNAL
 			srcBranchId = this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_EXTERNAL);
+		} else if (srcHemisphere!=dstHemisphere) {
+			srcBranchId =  this.neurons.getBranchId(srcNeuron, SynapticBranchType.OUT_INTERHEMISPHERE);
+			dstBranchId =  this.neurons.getBranchId(dstNeuron, SynapticBranchType.IN_INTERHEMISPHERE);
 		} else if (srcLayer==dstLayer) {			 
 			if (distance>nearDistanceThreshold){
 				// FAR
