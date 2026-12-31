@@ -10,6 +10,11 @@ public class Maths {
 	
 	public static final float distance(float x0, float y0, float z0, float x1, float y1, float z1) {
 		return (float) Math.sqrt( 
+			(x0 - x1) * (x0 - x1) + (y0 - y1) * (y0 - y1) + (z0 - z1) * (z0 - z1));
+	}
+	
+	public static final float distanceFast(float x0, float y0, float z0, float x1, float y1, float z1) {
+		return (float) FastMath.sqrtQuick( 
 				FastMath.pow2(x0 - x1) 
 				+ FastMath.pow2(y0 - y1) 
 				+ FastMath.pow2(z0 - z1));

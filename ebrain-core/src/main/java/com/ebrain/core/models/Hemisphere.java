@@ -2,6 +2,7 @@ package com.ebrain.core.models;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.ebrain.core.configs.HemisphereConfig;
 
@@ -39,5 +40,9 @@ public class Hemisphere {
 
 	public HemisphereConfig getHemisphereConfig() {
 		return hemisphereConfig;
+	}
+
+	public Layer getLayer(byte l) {
+		return layers.stream().filter( p -> p.getLayerId()==l).findFirst().get();
 	}
 }

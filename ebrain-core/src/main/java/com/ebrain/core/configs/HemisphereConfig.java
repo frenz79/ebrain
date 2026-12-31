@@ -52,8 +52,6 @@ public class HemisphereConfig {
 		}
 		
 		public HemisphereConfigBuilder addConnectivity( ConnectivityConfig cc ) {
-			cc.setDstHemisphere(cfg.hemisphereId);
-			cc.setSrcHemisphere(cfg.hemisphereId);
 			cfg.connectivityConfigs.add(cc);
 			return this;
 		}
@@ -73,5 +71,9 @@ public class HemisphereConfig {
 
 	public List<LayerConfig> getLayersConfigs() {
 		return layersConfigs;
+	}
+
+	public List<ConnectivityConfig> getConnectivityConfigs() {
+		return connectivityConfigs;
 	}
 }

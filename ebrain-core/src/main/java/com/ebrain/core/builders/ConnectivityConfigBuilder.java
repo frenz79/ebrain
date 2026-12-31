@@ -7,7 +7,8 @@ import com.ebrain.core.configs.ConnectivityConfig.TargetPredicate;
 public class ConnectivityConfigBuilder {
 
 	private final ConnectivityConfig cfg;
-
+	private boolean usedRadius = false;
+	
 	public ConnectivityConfigBuilder() {
 		this.cfg = new ConnectivityConfig();
 	}
@@ -60,8 +61,7 @@ public class ConnectivityConfigBuilder {
 		if (connectivityDistance<0 || connectivityDistance>1)
 			throw new IllegalArgumentException("connectivityDistance must be [0..1] when DistanceRule!=ABSOLUTE_VALUE");
 		
-		if (this.cfg.getSrcLayer()!=this.cfg.getDstLayer() || this.cfg.getSrcHemisphere()!=this.cfg.getDstHemisphere())
-			throw new IllegalArgumentException("Layer must be the same when builder uses radius() method");
+		usedRadius = true;
 		
 		this.cfg.setDistanceRule(DistanceRule.PERC_OF_SRC_LAYER_RADIUS);
 		this.cfg.setConnectivityDistance(connectivityDistance);
@@ -109,6 +109,11 @@ public class ConnectivityConfigBuilder {
 		if (this.cfg.getConnectivityDistance()<0)
 			throw new IllegalArgumentException("ConnectivityDistance not set");
 		
+		if (usedRadius 
+			&& (this.cfg.getSrcLayer()!=this.cfg.getDstLayer() 
+			|| this.cfg.getSrcHemisphere()!=this.cfg.getDstHemisphere()))
+				throw new IllegalArgumentException("Layer must be the same when builder uses radius() method");
+
 		return cfg;
 	}
 }

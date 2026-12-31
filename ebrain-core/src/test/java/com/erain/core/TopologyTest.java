@@ -4,6 +4,8 @@ package com.erain.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import com.ebrain.core.builders.CorticalNeuronsBuilder;
@@ -63,6 +65,14 @@ public class TopologyTest {
 			).build();
 		
 		Brain brain = Brain.newBuilder( brainCfg ).build();
+		
+		List<ConnectivityConfig> cc = brainCfg.getHemispheresConfigs().get(0).getConnectivityConfigs();
+		
+		assertEquals(5, cc.size());
+		assertEquals(0, cc.get(0).getSrcLayer());
+		assertEquals(0, cc.get(0).getDstLayer());
+		assertEquals(0.3f, cc.get(0).getConnectivityFactor());
+		assertEquals(0.3f, cc.get(0).getConnectivityDistance());
 		
 	}
 	
