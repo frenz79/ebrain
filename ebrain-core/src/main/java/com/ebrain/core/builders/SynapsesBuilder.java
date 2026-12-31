@@ -45,6 +45,8 @@ public class SynapsesBuilder extends AbstractBuilder {
 		
 		int srcBranchId = -1;
 		int dstBranchId = -1;
+		this.synapses.srcBranchId[id] = srcBranchId;
+		this.synapses.dstBranchId[id] = dstBranchId;
 		
 		if (srcLayer==EXTERNAL_LAYER_ID) {
 			// IN_EXTERNAL
