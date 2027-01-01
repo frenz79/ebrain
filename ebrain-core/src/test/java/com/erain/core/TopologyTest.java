@@ -31,13 +31,14 @@ public class TopologyTest {
 	-Xmx8000m
 	-XX:+UseCompactObjectHeaders
 	
-	2027-01-01 17:41:53 [main] INFO  com.ebrain.core.builders.BrainBuilder - Populated with:113000 neurons in:56ms
-	2027-01-01 17:41:53 [main] INFO  com.ebrain.core.builders.BrainBuilder - Creating Intra-Hemisphere Synapses
-	2027-01-01 17:42:07 [main] INFO  com.ebrain.core.builders.BrainBuilder - Created:117343384 Synapses in:14880ms
-	2027-01-01 17:42:07 [main] INFO  com.ebrain.core.builders.BrainBuilder - Creating Extra-Hemisphere Synapses
-	2027-01-01 17:42:08 [main] INFO  com.ebrain.core.builders.BrainBuilder - Created:4662517 Synapses in:788ms
-	2027-01-01 17:42:08 [main] INFO  com.ebrain.core.builders.BrainBuilder - Merging and storing into Synapses SOA
-	2027-01-01 17:42:53 [main] INFO  com.ebrain.core.builders.BrainBuilder - eBrain built in 60041ms 
+	2027-01-01 19:08:41 [main] INFO  com.ebrain.core.builders.BrainBuilder - Populated with:113000 neurons in:48ms
+	2027-01-01 19:08:41 [main] INFO  com.ebrain.core.builders.BrainBuilder - Creating Intra-Hemisphere Synapses
+	2027-01-01 19:08:51 [main] INFO  com.ebrain.core.builders.BrainBuilder - Created:117343384 Synapses in:9789ms
+	2027-01-01 19:08:51 [main] INFO  com.ebrain.core.builders.BrainBuilder - Merging and storing into Synapses SOA
+	2027-01-01 19:09:02 [main] INFO  com.ebrain.core.builders.BrainBuilder - Creating Extra-Hemisphere Synapses
+	2027-01-01 19:09:02 [main] INFO  com.ebrain.core.builders.BrainBuilder - Created:4662517 Synapses in:376ms
+	2027-01-01 19:09:02 [main] INFO  com.ebrain.core.builders.BrainBuilder - Merging and storing into Synapses SOA
+	2027-01-01 19:09:16 [main] INFO  com.ebrain.core.builders.BrainBuilder - eBrain built in 34986ms
 	 */
 	@Test
 	void testLargeBrainBuild() throws Exception {
@@ -415,26 +416,26 @@ public class TopologyTest {
 		
 		SynapsesBuilder sBld = Synapses.newBuilder(synapsesCount, nBld.getNeurons());
 		
-		sBld = sBld.link(0, 3, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(0, 4, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(0, 5, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.append(0, 3, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
+		sBld = sBld.append(0, 4, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
+		sBld = sBld.append(0, 5, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
 		
-		sBld = sBld.link(1, 3, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(1, 4, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(1, 5, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.append(1, 3, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
+		sBld = sBld.append(1, 4, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
+		sBld = sBld.append(1, 5, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
 		
-		sBld = sBld.link(2, 3, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(2, 4, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(2, 5, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.append(2, 3, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
+		sBld = sBld.append(2, 4, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
+		sBld = sBld.append(2, 5, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
 		
-		sBld = sBld.link(3, 6, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(3, 7, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.append(3, 6, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
+		sBld = sBld.append(3, 7, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
 		
-		sBld = sBld.link(4, 6, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(4, 7, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
+		sBld = sBld.append(4, 6, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
+		sBld = sBld.append(4, 7, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
 		
-		sBld = sBld.link(5, 6, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f).next();
-		sBld = sBld.link(5, 7, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f) .next();
+		sBld = sBld.append(5, 6, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
+		sBld = sBld.append(5, 7, 1.0f).eligibility(1.0f).conduction(1, 1.0f).speed(2.0f);
 		
 		sBld.build();
 		

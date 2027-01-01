@@ -1,6 +1,5 @@
 package com.ebrain.core.builders;
 
-import java.util.Arrays;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
@@ -115,6 +114,15 @@ public class BrainBuilder {
 		CorticalNeurons neurons = brain.getNeurons();
 		
 		Int2FloatOpenHashMap[] byNeuron = container.synapseByNeuron();
+		
+		// Precompute for faster lookup
+		float[][] nearDistanceThresholdMatrix = new float[brain.getHemispheres().length][16];
+		for (Hemisphere e : brain.getHemispheres() ) {
+			for ( var l : e.getLayers() ) {
+				nearDistanceThresholdMatrix[e.getHemisphereId()][l.getLayerId()] 
+					= (float)l.getSpatialHash().getCellSize();
+			}
+		}
 				
 		for(int srcN=0; srcN<byNeuron.length; srcN++) {
 			var connections = byNeuron[srcN];
@@ -126,11 +134,11 @@ public class BrainBuilder {
 						
 				byte dstHemisphere = neurons.getHemisphereId(dstN);
 				byte dstLayer = neurons.getLayerId(dstN);
-				float nearDistanceThreshold = (float)brain.getHemisphere(dstHemisphere)
+				float nearDistanceThreshold = nearDistanceThresholdMatrix[dstHemisphere][dstLayer];/*(float)brain.getHemisphere(dstHemisphere)
 						.getLayer(dstLayer)
 						.getSpatialHash()
-						.getCellSize();
-				synBld = synBld.link(srcN, dstN, distance, nearDistanceThreshold).next();	
+						.getCellSize();*/
+				synBld.append(srcN, dstN, distance, nearDistanceThreshold);	
 			}
 			byNeuron[srcN]=null;
 		}
@@ -139,7 +147,7 @@ public class BrainBuilder {
 
 	static final class SynapseTempContainer {
 		private int counter;
-		private final Int2FloatOpenHashMap[] synapsesByNeuron;
+		private Int2FloatOpenHashMap[] synapsesByNeuron;
 		
 		SynapseTempContainer(int totNeurons){
 			this.synapsesByNeuron = new Int2FloatOpenHashMap[totNeurons];
@@ -148,7 +156,7 @@ public class BrainBuilder {
 		boolean add(int srcN, int dstN, float distance) {
 			var connections = synapsesByNeuron[srcN];
 			if (connections==null) {
-				connections = new Int2FloatOpenHashMap();
+				connections = new Int2FloatOpenHashMap(256);
 				synapsesByNeuron[srcN] = connections;
 			}
 			
@@ -168,7 +176,7 @@ public class BrainBuilder {
 		}
 		
 		public void clear() {
-			Arrays.fill(synapsesByNeuron, null);
+			synapsesByNeuron = null;
 			counter = 0;
 		}	
 	}

@@ -6,18 +6,16 @@ import com.ebrain.core.models.SynapticBranchType;
 import com.ebrain.core.models.SynapticBranches;
 import com.ebrain.core.utils.Maths;
 
-public class SynapsesBuilder extends AbstractBuilder {
+public class SynapsesBuilder {
 
 	public static final int EXTERNAL_LAYER_ID = 31;
 	
 	private final Synapses synapses;
 	private final CorticalNeurons neurons;
 	private final SynapticBranches synapticBranches;
-	
-	private boolean built = false;
+	private int id = 0;
 	
 	SynapsesBuilder( Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches, int id ) {
-		super(id);
 		this.synapses = synapses;
 		this.neurons = neurons;
 		this.synapticBranches = synapticBranches;
@@ -28,7 +26,11 @@ public class SynapsesBuilder extends AbstractBuilder {
 		this(synapses, neurons, synapticBranches, 0);
 	}
 	
-	public SynapsesBuilder link( int srcNeuron, int dstNeuron, float nearDistanceThreshold ) {
+	public SynapsesBuilder append( int srcNeuron, int dstNeuron, float distance, float nearDistanceThreshold ) {
+		return link(srcNeuron, dstNeuron, distance, nearDistanceThreshold);
+	}
+	
+	public SynapsesBuilder append( int srcNeuron, int dstNeuron, float nearDistanceThreshold ) {
 		float distance = Maths.distance(
 				neurons.posX[srcNeuron], neurons.posY[srcNeuron], neurons.posZ[srcNeuron], 
 				neurons.posX[dstNeuron], neurons.posY[dstNeuron], neurons.posZ[dstNeuron]);
@@ -36,7 +38,7 @@ public class SynapsesBuilder extends AbstractBuilder {
 		return link( srcNeuron, dstNeuron, distance, nearDistanceThreshold );
 	}
 	
-	public SynapsesBuilder link( int srcNeuron, int dstNeuron, float distance, float nearDistanceThreshold ) {
+	private SynapsesBuilder link( int srcNeuron, int dstNeuron, float distance, float nearDistanceThreshold ) {
 		this.synapses.srcNeuronId[id] = srcNeuron;
 		this.synapses.dstNeuronId[id] = dstNeuron;	
 		
@@ -89,7 +91,7 @@ public class SynapsesBuilder extends AbstractBuilder {
 			this.synapses.dstBranchId[id] = dstBranchId;
 			this.synapticBranches.synapses[dstBranchId].add(id);
 		}
-		
+		id++;
 		return this;
 	}
 	
@@ -113,16 +115,8 @@ public class SynapsesBuilder extends AbstractBuilder {
 		synapses.myelinFactor[id] = myelinFactor;
 		return this;
 	}
-	
-	public SynapsesBuilder next() {
-		if (built==true)
-			throw new IllegalStateException("Builder already built");
-
-		return new SynapsesBuilder( synapses, neurons, synapticBranches, id+1);
-	}
-	
+		
 	public Synapses build() {
-		this.built = true;
 		return synapses;
 	}
 
