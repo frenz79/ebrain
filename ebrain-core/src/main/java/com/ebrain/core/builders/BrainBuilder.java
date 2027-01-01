@@ -85,13 +85,24 @@ public class BrainBuilder {
 		logger.info("Created:{} Synapses in:{}ms", extraSynapses.counter(), TimeUnit.NANOSECONDS.toMillis(endTime-startTime));
 		
 		logger.info("Merging and storing into Synapses SOA");
-		SynapsesBuilder synBld = Synapses.newBuilder(intraSynapses.counter() + extraSynapses.counter(), neurons);
+		// Lower initial capacity
+		SynapsesBuilder synBld = Synapses.newBuilder(intraSynapses.counter(), neurons);
 		synBld = store(intraSynapses, synBld, brain);
+		// Free-up some space
 		intraSynapses.clear();
+		// Add the missing capacity
+		synBld.ensureCapacity( intraSynapses.counter() + extraSynapses.counter() );
 		synBld = store(extraSynapses, synBld, brain);
+		// Free-up some space
 		extraSynapses.clear();
 		
-		brain.setSynapses(synBld.build());
+		Synapses synapses = synBld.build();
+		// Prepare for plasticity settings
+		synapses.prepare();
+		
+		// TODO: plasticity params here..
+		
+		brain.setSynapses(synapses);
 		
 		long buildEndTime = System.nanoTime();
 		logger.info("eBrain built in {}ms", TimeUnit.NANOSECONDS.toMillis(buildEndTime-buildStartTime));

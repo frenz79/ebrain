@@ -25,6 +25,20 @@ import com.ebrain.core.utils.Point3f;
 
 public class TopologyTest {
 
+	/**
+	 * Run with:
+	-ea
+	-Xmx8000m
+	-XX:+UseCompactObjectHeaders
+	
+	2027-01-01 17:41:53 [main] INFO  com.ebrain.core.builders.BrainBuilder - Populated with:113000 neurons in:56ms
+	2027-01-01 17:41:53 [main] INFO  com.ebrain.core.builders.BrainBuilder - Creating Intra-Hemisphere Synapses
+	2027-01-01 17:42:07 [main] INFO  com.ebrain.core.builders.BrainBuilder - Created:117343384 Synapses in:14880ms
+	2027-01-01 17:42:07 [main] INFO  com.ebrain.core.builders.BrainBuilder - Creating Extra-Hemisphere Synapses
+	2027-01-01 17:42:08 [main] INFO  com.ebrain.core.builders.BrainBuilder - Created:4662517 Synapses in:788ms
+	2027-01-01 17:42:08 [main] INFO  com.ebrain.core.builders.BrainBuilder - Merging and storing into Synapses SOA
+	2027-01-01 17:42:53 [main] INFO  com.ebrain.core.builders.BrainBuilder - eBrain built in 60041ms 
+	 */
 	@Test
 	void testLargeBrainBuild() throws Exception {
 		BrainConfig brainCfg = BrainConfig.newBuilder(3)

@@ -132,4 +132,9 @@ public class SynapsesBuilder extends AbstractBuilder {
 	public CorticalNeurons getNeurons() {
 		return neurons;
 	}
+	
+	public SynapsesBuilder ensureCapacity(int newCapacity) {
+		synapses.ensureCapacity(newCapacity);
+		return this;
+	}
 }

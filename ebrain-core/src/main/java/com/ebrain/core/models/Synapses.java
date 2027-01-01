@@ -1,94 +1,112 @@
 package com.ebrain.core.models;
 
+import java.util.Arrays;
+
 import com.ebrain.core.builders.SynapsesBuilder;
 
 public final class Synapses {
 
-    // --- Topology ---
-    public final int[] srcNeuronId;     	// source neuron
-    public final int[] dstNeuronId;    		// target neuron
-    public final int[] srcBranchId; 		// source branch
-    public final int[] dstBranchId; 		// target branch
-    public final float length[];
-    public final float baseSpeed[];
-    
-    // --- Plasticity ---
-    public final float[] weight;         	// synaptic weight
-    public final float[] eligibility;    	// eligibility trace
-    public final long[] lastPreSpikeTime;
-    public final long[] lastPostSpikeTime;
-    public final long[] lastEligibilityTime;
-    public final long[] lastHomeostasisTime;
-    
-    // --- Delay / conduction ---
-    public final long[] delayNanos;       	// conduction delay
-    public final float[] myelinFactor;   	// conduction speed modifier
+	// --- Topology ---
+	public int[] srcNeuronId;     	// source neuron
+	public int[] dstNeuronId;    		// target neuron
+	public int[] srcBranchId; 		// source branch
+	public int[] dstBranchId; 		// target branch
+	public float length[];
+	public float baseSpeed[];
 
-    // --- Activity ---
-    public final int[] activityCounter;
-    public final long[] lastDecayTime;
-  
-    // bit 0 : enabled (0/1)
-    // bit 1 : plasticityType (0 = exc, 1 = inh)
-    // bit 2..7 : reserved for future use
-    public final byte[] flags;
-	    
-    public Synapses(int totalSynapses) {
-        srcNeuronId   	 = new int[totalSynapses];
-        dstNeuronId   	 = new int[totalSynapses];
-        srcBranchId 	 = new int[totalSynapses];
-        dstBranchId 	 = new int[totalSynapses];
-        length           = new float[totalSynapses];
-        baseSpeed        = new float[totalSynapses];
-        
-        weight           = new float[0];
-        eligibility      = new float[0];
-        lastPreSpikeTime = new long[0];
-        lastPostSpikeTime= new long[0];
+	// --- Plasticity ---
+	public float[] weight;         	// synaptic weight
+	public float[] eligibility;    	// eligibility trace
+	public long[] lastPreSpikeTime;
+	public long[] lastPostSpikeTime;
+	public long[] lastEligibilityTime;
+	public long[] lastHomeostasisTime;
 
-        delayNanos       = new long[0];
-        myelinFactor     = new float[0];
+	// --- Delay / conduction ---
+	public long[] delayNanos;       	// conduction delay
+	public float[] myelinFactor;   	// conduction speed modifier
 
-        activityCounter  = new int[0];
-        lastDecayTime    = new long[0];
-        lastEligibilityTime    = new long[0];
-        lastHomeostasisTime    = new long[0];
-        
-        flags = new byte[totalSynapses];
-    }
-    
-	public static synchronized SynapsesBuilder newBuilder( int totalSynapses, CorticalNeurons neurons) {
-		return new SynapsesBuilder(
-			new Synapses(totalSynapses), 
-			neurons, 
-			new SynapticBranches(neurons.getTotalNeurons()));
+	// --- Activity ---
+	public int[] activityCounter;
+	public long[] lastDecayTime;
+
+	// bit 0 : enabled (0/1)
+	// bit 1 : plasticityType (0 = exc, 1 = inh)
+	// bit 2..7 : reserved for future use
+	public byte[] flags;
+
+	private int totalSynapses;
+
+	public Synapses(int totalSynapses) {
+		this.srcNeuronId = new int[totalSynapses];
+		this.dstNeuronId = new int[totalSynapses];
+		this.srcBranchId = new int[totalSynapses];
+		this.dstBranchId = new int[totalSynapses];
+		this.length      = new float[totalSynapses];
+		this.baseSpeed   = new float[totalSynapses];
+
+		this.flags = new byte[totalSynapses];
+		this.totalSynapses = totalSynapses;
+	}
+
+	public void prepare() {
+		this.weight           = new float[totalSynapses];
+		this.eligibility      = new float[totalSynapses];
+		this.lastPreSpikeTime = new long[totalSynapses];
+		this.lastPostSpikeTime= new long[totalSynapses];
+
+		this.delayNanos       = new long[totalSynapses];
+		this.myelinFactor     = new float[totalSynapses];
+
+		this.activityCounter  = new int[totalSynapses];
+		this.lastDecayTime    = new long[totalSynapses];
+		this.lastEligibilityTime    = new long[totalSynapses];
+		this.lastHomeostasisTime    = new long[totalSynapses];
 	}
 	
-	 public void setEnabled( int synId ) {
-	    	flags[synId] |= 0b00000001; // set bit 0
-	    }
-	    
-	    public void setDisabled( int synId ) {
-	    	flags[synId] &= 0b11111110; // clear bit 0
-	    }
-	      
-	    public boolean isEnabled( int synId ) {
-	    	return (flags[synId] & 0b00000001) != 0;
-	    }
-	    
-	    public void setPlasticityType(int synId, boolean isExcitatory) {
-	    	if (isExcitatory) {
-	    		flags[synId] &= 0b11111101;
-	    	} else {    	   
-	    	    flags[synId] |= 0b00000010;
-	    	}
-	    }
-	    
-	    public boolean isExcitatory(int synId) {
-	    	return (flags[synId] & 0b00000010) == 0;
-	    }
-	    
-	    public boolean isInhibitory (int synId) {
-	    	return (flags[synId] & 0b00000010) != 0;
-	    }
+	public void ensureCapacity(int newCapacity) {
+		this.srcNeuronId   = Arrays.copyOf(srcNeuronId, newCapacity);
+		this.dstNeuronId   = Arrays.copyOf(dstNeuronId, newCapacity);
+		this.srcBranchId   = Arrays.copyOf(srcBranchId, newCapacity);
+		this.dstBranchId   = Arrays.copyOf(dstBranchId, newCapacity);
+		this.length        = Arrays.copyOf(length, newCapacity);
+		this.baseSpeed     = Arrays.copyOf(baseSpeed, newCapacity);
+		this.flags 		   = Arrays.copyOf(flags, newCapacity);
+		this.totalSynapses = newCapacity;
+	}
+
+	public static synchronized SynapsesBuilder newBuilder( int totalSynapses, CorticalNeurons neurons) {
+		return new SynapsesBuilder(
+				new Synapses(totalSynapses), 
+				neurons, 
+				new SynapticBranches(neurons.getTotalNeurons()));
+	}
+
+	public void setEnabled( int synId ) {
+		flags[synId] |= 0b00000001; // set bit 0
+	}
+
+	public void setDisabled( int synId ) {
+		flags[synId] &= 0b11111110; // clear bit 0
+	}
+
+	public boolean isEnabled( int synId ) {
+		return (flags[synId] & 0b00000001) != 0;
+	}
+
+	public void setPlasticityType(int synId, boolean isExcitatory) {
+		if (isExcitatory) {
+			flags[synId] &= 0b11111101;
+		} else {    	   
+			flags[synId] |= 0b00000010;
+		}
+	}
+
+	public boolean isExcitatory(int synId) {
+		return (flags[synId] & 0b00000010) == 0;
+	}
+
+	public boolean isInhibitory (int synId) {
+		return (flags[synId] & 0b00000010) != 0;
+	}
 }
