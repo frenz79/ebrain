@@ -26,9 +26,229 @@ import com.ebrain.core.utils.Point3f;
 public class TopologyTest {
 
 	@Test
+	void testLargeBrainBuild() throws Exception {
+		BrainConfig brainCfg = BrainConfig.newBuilder(3)
+			.addHemisphere( HemisphereConfig.newBuilder((byte)0, 6) 
+				.center(new Point3f(-1, 1, 0))
+				.addLayer( LayerConfig.newBuilder((byte)0, 7.0f, 10000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)1, 6.0f,  9000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)2, 5.0f,  8000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)3, 4.0f,  7000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)4, 3.0f,  6000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)5, 2.0f,  5000).inhibitorFreq(0.2f) )
+				
+				// Same layer synapses
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)0,(byte)0).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)0,(byte)1).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)0,(byte)2).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)0,(byte)3).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)0,(byte)4).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)0,(byte)5).radius(0.5f).factor(0.8f))
+				
+				// FF synapses
+				// 0 -> 1
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)0).dst((byte)0,(byte)1)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 0 -> 2
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)0).dst((byte)0,(byte)2)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 1 -> 2
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)1).dst((byte)0,(byte)2)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 1 -> 3
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)1).dst((byte)0,(byte)3)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 2 -> 3
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)2).dst((byte)0,(byte)3)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 3 -> 4
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)3).dst((byte)0,(byte)4)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 4 -> 5
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)4).dst((byte)0,(byte)5)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				
+				// FB synapses
+				// 5 -> 4
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)5).dst((byte)0,(byte)4)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 5 -> 2
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)5).dst((byte)0,(byte)2)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 5 -> 1
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)5).dst((byte)0,(byte)1)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 4 -> 3
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)4).dst((byte)0,(byte)3)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+			)
+			.addHemisphere( HemisphereConfig.newBuilder((byte)1, 4) 
+				.center(new Point3f(1, 1, 0))
+				.addLayer( LayerConfig.newBuilder((byte)0, 5.0f, 10000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)1, 4.0f,  9000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)2, 3.0f,  8000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)3, 2.0f,  7000).inhibitorFreq(0.2f) )
+				
+				// Same layer sinapses
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)1,(byte)0).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)1,(byte)1).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)1,(byte)2).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)1,(byte)3).radius(0.5f).factor(0.8f))
+
+				// FF synapses
+				// 0 -> 1
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)1,(byte)0).dst((byte)1,(byte)1)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 0 -> 2
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)1,(byte)0).dst((byte)1,(byte)2)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 1 -> 2
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)1,(byte)1).dst((byte)1,(byte)2)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 1 -> 3
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)1,(byte)1).dst((byte)1,(byte)3)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 2 -> 3
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)1,(byte)2).dst((byte)1,(byte)3)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+								
+				// FB synapses
+				// 3 -> 2
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)1,(byte)3).dst((byte)1,(byte)2)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 3 -> 1
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)1,(byte)3).dst((byte)1,(byte)1)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+			)
+			.addHemisphere( HemisphereConfig.newBuilder((byte)2, 4) 
+				.center(new Point3f(0, -1, 0))
+				.addLayer( LayerConfig.newBuilder((byte)0, 5.0f, 10000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)1, 4.0f,  9000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)2, 3.0f,  8000).inhibitorFreq(0.2f) )
+				.addLayer( LayerConfig.newBuilder((byte)3, 2.0f,  7000).inhibitorFreq(0.2f) )
+				
+				// Same layer sinapses
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)2,(byte)0).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)2,(byte)1).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)2,(byte)2).radius(0.5f).factor(0.8f))
+				.addConnectivity( ConnectivityConfig.newBuilder().same((byte)2,(byte)3).radius(0.5f).factor(0.8f))
+
+				// FF synapses
+				// 0 -> 1
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)2,(byte)0).dst((byte)2,(byte)1)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 0 -> 2
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)2,(byte)0).dst((byte)2,(byte)2)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 1 -> 2
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)2,(byte)1).dst((byte)2,(byte)2)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 1 -> 3
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)2,(byte)1).dst((byte)2,(byte)3)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 2 -> 3
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)2,(byte)2).dst((byte)2,(byte)3)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+								
+				// FB synapses
+				// 3 -> 2
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)2,(byte)3).dst((byte)2,(byte)2)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				// 3 -> 1
+				.addConnectivity( ConnectivityConfig.newBuilder()
+						.src((byte)2,(byte)3).dst((byte)2,(byte)1)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+				
+			)
+			// Hemispheres connectivity
+			// 0.5 -> 1.3
+			.addHemisphereConnectivity(ConnectivityConfig.newBuilder()
+						.src((byte)0,(byte)5).dst((byte)1,(byte)3)
+						.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+						.factor(0.8f))
+			// 0.5 -> 2.3
+			.addHemisphereConnectivity(ConnectivityConfig.newBuilder()
+					.src((byte)0,(byte)5).dst((byte)2,(byte)3)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.8f))
+			// 0.4 -> 1.3
+			.addHemisphereConnectivity(ConnectivityConfig.newBuilder()
+					.src((byte)0,(byte)4).dst((byte)1,(byte)3)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.8f))
+			// 0.4 -> 2.3
+			.addHemisphereConnectivity(ConnectivityConfig.newBuilder()
+					.src((byte)0,(byte)4).dst((byte)2,(byte)3)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.8f))
+			// 1.3 -> 0.4
+			.addHemisphereConnectivity(ConnectivityConfig.newBuilder()
+					.src((byte)1,(byte)3).dst((byte)0,(byte)4)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.8f))
+			// 2.3 -> 0.4
+			.addHemisphereConnectivity(ConnectivityConfig.newBuilder()
+					.src((byte)2,(byte)3).dst((byte)0,(byte)4)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.8f))
+			.build();
+		
+		Brain brain = Brain.newBuilder( brainCfg ).build();
+	}
+	
+	@Test
 	void testLayersConnectivity() throws Exception {
-		BrainConfig brainCfg = BrainConfig.newBuilder()
-			.addHemisphere( HemisphereConfig.newBuilder((byte)0) 
+		BrainConfig brainCfg = BrainConfig.newBuilder(1)
+			.addHemisphere( HemisphereConfig.newBuilder((byte)0, 3) 
 				.center(new Point3f(-1, 1, 0))
 				.addLayer( LayerConfig.newBuilder((byte)0, 7.0f, 100)
 						.inhibitorFreq(0.2f) )
@@ -38,28 +258,28 @@ public class TopologyTest {
 						.inhibitorFreq(0.2f) )
 				.addConnectivity( ConnectivityConfig.newBuilder()
 					.same((byte)0,(byte)0)
-					.radius(0.3f)
-					.factor(0.3f)	
+					.radius(0.5f)
+					.factor(0.8f)	
 				)
 				.addConnectivity( ConnectivityConfig.newBuilder()
 					.src((byte)0,(byte)0).dst((byte)0,(byte)1)
 					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
-					.factor(0.3f)	
+					.factor(0.8f)	
 				)
 				.addConnectivity( ConnectivityConfig.newBuilder()
 					.src((byte)0,(byte)0).dst((byte)0,(byte)2)
 					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
-					.factor(0.3f)	
+					.factor(0.8f)	
 				)
 				.addConnectivity( ConnectivityConfig.newBuilder()
 					.same((byte)0,(byte)1)
-					.radius(0.3f)
-					.factor(0.3f)	
+					.radius(0.5f)
+					.factor(0.8f)	
 				)
 				.addConnectivity( ConnectivityConfig.newBuilder()
 					.src((byte)0,(byte)1).dst((byte)0,(byte)2)
 					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
-					.factor(0.3f)	
+					.factor(0.8f)	
 				)
 				.build()
 			).build();
@@ -71,15 +291,14 @@ public class TopologyTest {
 		assertEquals(5, cc.size());
 		assertEquals(0, cc.get(0).getSrcLayer());
 		assertEquals(0, cc.get(0).getDstLayer());
-		assertEquals(0.3f, cc.get(0).getConnectivityFactor());
-		assertEquals(0.3f, cc.get(0).getConnectivityDistance());
-		
+		assertEquals(0.8f, cc.get(0).getConnectivityFactor());
+		assertEquals(0.5f, cc.get(0).getConnectivityDistance());
 	}
 	
 	@Test
 	void testLayerBuilders() throws Exception {
-		BrainConfig brainCfg = BrainConfig.newBuilder()
-			.addHemisphere( HemisphereConfig.newBuilder((byte)0) 
+		BrainConfig brainCfg = BrainConfig.newBuilder(3)
+			.addHemisphere( HemisphereConfig.newBuilder((byte)0, 6) 
 				.center(new Point3f(-1, 1, 0))
 				.addLayer( LayerConfig.newBuilder((byte)0, 7.0f, 100)
 						.inhibitorFreq(0.2f).build() )
@@ -95,7 +314,7 @@ public class TopologyTest {
 						.inhibitorFreq(0.2f).build() )
 				.build()
 			)
-			.addHemisphere( HemisphereConfig.newBuilder((byte)1) 
+			.addHemisphere( HemisphereConfig.newBuilder((byte)1, 4) 
 				.center(new Point3f(1, 1, 0))
 				.addLayer( LayerConfig.newBuilder((byte)0, 5.0f, 100)
 						.inhibitorFreq(0.2f).build() )
@@ -107,7 +326,7 @@ public class TopologyTest {
 						.inhibitorFreq(0.2f).build() )
 				.build()
 			)
-			.addHemisphere( HemisphereConfig.newBuilder((byte)2) 
+			.addHemisphere( HemisphereConfig.newBuilder((byte)2, 4) 
 				.center(new Point3f(0, -1, 0))
 				.addLayer( LayerConfig.newBuilder((byte)0, 5.0f, 100)
 						.inhibitorFreq(0.2f).build() )
@@ -122,25 +341,25 @@ public class TopologyTest {
 		
 		Brain brain = Brain.newBuilder( brainCfg ).build();
 		
-		assertEquals( 3, brain.getHemispheres().size() );
-		assertEquals( 6, brain.getHemispheres().get(0).getLayers().size() );
-		assertEquals( 4, brain.getHemispheres().get(1).getLayers().size() );
-		assertEquals( 4, brain.getHemispheres().get(2).getLayers().size() );
+		assertEquals( 3, brain.getHemispheres().length );
+		assertEquals( 6, brain.getHemispheres()[0].getLayers().length );
+		assertEquals( 4, brain.getHemispheres()[1].getLayers().length );
+		assertEquals( 4, brain.getHemispheres()[2].getLayers().length );
 		
-		assertEquals(   0, brain.getHemispheres().get(0).getLayers().get(0).getNeuronStartId());
-		assertEquals( 100, brain.getHemispheres().get(0).getLayers().get(1).getNeuronStartId());
-		assertEquals( 190, brain.getHemispheres().get(0).getLayers().get(2).getNeuronStartId());
-		assertEquals( 270, brain.getHemispheres().get(0).getLayers().get(3).getNeuronStartId());
-		assertEquals( 340, brain.getHemispheres().get(0).getLayers().get(4).getNeuronStartId());
-		assertEquals( 400, brain.getHemispheres().get(0).getLayers().get(5).getNeuronStartId());
-		assertEquals( 450, brain.getHemispheres().get(1).getLayers().get(0).getNeuronStartId());
-		assertEquals( 550, brain.getHemispheres().get(1).getLayers().get(1).getNeuronStartId());
-		assertEquals( 640, brain.getHemispheres().get(1).getLayers().get(2).getNeuronStartId());
-		assertEquals( 720, brain.getHemispheres().get(1).getLayers().get(3).getNeuronStartId());
-		assertEquals( 790, brain.getHemispheres().get(2).getLayers().get(0).getNeuronStartId());
-		assertEquals( 890, brain.getHemispheres().get(2).getLayers().get(1).getNeuronStartId());
-		assertEquals( 980, brain.getHemispheres().get(2).getLayers().get(2).getNeuronStartId());
-		assertEquals(1060, brain.getHemispheres().get(2).getLayers().get(3).getNeuronStartId());
+		assertEquals(   0, brain.getHemispheres()[0].getLayers()[0].getNeuronStartId());
+		assertEquals( 100, brain.getHemispheres()[0].getLayers()[1].getNeuronStartId());
+		assertEquals( 190, brain.getHemispheres()[0].getLayers()[2].getNeuronStartId());
+		assertEquals( 270, brain.getHemispheres()[0].getLayers()[3].getNeuronStartId());
+		assertEquals( 340, brain.getHemispheres()[0].getLayers()[4].getNeuronStartId());
+		assertEquals( 400, brain.getHemispheres()[0].getLayers()[5].getNeuronStartId());
+		assertEquals( 450, brain.getHemispheres()[1].getLayers()[0].getNeuronStartId());
+		assertEquals( 550, brain.getHemispheres()[1].getLayers()[1].getNeuronStartId());
+		assertEquals( 640, brain.getHemispheres()[1].getLayers()[2].getNeuronStartId());
+		assertEquals( 720, brain.getHemispheres()[1].getLayers()[3].getNeuronStartId());
+		assertEquals( 790, brain.getHemispheres()[2].getLayers()[0].getNeuronStartId());
+		assertEquals( 890, brain.getHemispheres()[2].getLayers()[1].getNeuronStartId());
+		assertEquals( 980, brain.getHemispheres()[2].getLayers()[2].getNeuronStartId());
+		assertEquals(1060, brain.getHemispheres()[2].getLayers()[3].getNeuronStartId());
 		
 		for ( Hemisphere e : brain.getHemispheres() ) {
 			for ( Layer l : e.getLayers() ) {

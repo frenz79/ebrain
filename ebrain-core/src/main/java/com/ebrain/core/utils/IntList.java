@@ -35,8 +35,20 @@ public final class IntList {
 		size = 0;
 	}
 
-	public int[] toArray() {
+	public int[] toArrayCopy() {
 		return Arrays.copyOf(data, size);
+	}
+	
+	public int[] getInternalArray() {
+		if (size != data.length)
+			compact();
+		return data;
+	}
+	
+	public void compact() {
+		if (size == data.length)
+			return;
+		data = Arrays.copyOf(data, size);
 	}
 
 	public boolean isEmpty() {

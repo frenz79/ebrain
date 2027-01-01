@@ -12,16 +12,27 @@ public class BrainConfig {
 	
 	private List<ConnectivityConfig> hemispheresConnectivityConfigs = new ArrayList<>();
 	
-	public static synchronized BrainConfigBuilder newBuilder() {
-		return new BrainConfigBuilder();
+	private final int hemisphereCount;
+	private long randomSeed = 1;
+	
+	public BrainConfig(int hemisphereCount) {
+		this.hemisphereCount = hemisphereCount;
+	}
+	
+	public static synchronized BrainConfigBuilder newBuilder(int hemisphereCount) {
+		return new BrainConfigBuilder(hemisphereCount);
 	}
 	
 	public static class BrainConfigBuilder {
 		private final BrainConfig cfg;
 
-		public BrainConfigBuilder() {
+		public BrainConfigBuilder(int hemisphereCount) {
 			super();
-			this.cfg = new BrainConfig();
+			this.cfg = new BrainConfig(hemisphereCount);
+		}
+		
+		public BrainConfigBuilder addHemisphere( HemisphereConfigBuilder ec ) {
+			return addHemisphere(ec.build());
 		}
 		
 		public BrainConfigBuilder addHemisphere( HemisphereConfig ec ) {
@@ -38,6 +49,11 @@ public class BrainConfig {
 			return this;
 		}
 		
+		public BrainConfigBuilder randomSeed(long seed) {
+			cfg.randomSeed = seed;
+			return this;
+		}
+		
 		public BrainConfig build() {
 			return cfg;
 		}
@@ -49,5 +65,13 @@ public class BrainConfig {
 
 	public List<ConnectivityConfig> getHemispheresConnectivityConfigs() {
 		return hemispheresConnectivityConfigs;
+	}
+
+	public int getHemisphereCount() {
+		return hemisphereCount;
+	}
+
+	public long getRandomSeed() {
+		return randomSeed;
 	}
 }

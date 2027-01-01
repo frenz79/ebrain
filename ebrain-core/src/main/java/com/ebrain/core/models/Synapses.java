@@ -41,18 +41,18 @@ public final class Synapses {
         length           = new float[totalSynapses];
         baseSpeed        = new float[totalSynapses];
         
-        weight           = new float[totalSynapses];
-        eligibility      = new float[totalSynapses];
-        lastPreSpikeTime = new long[totalSynapses];
-        lastPostSpikeTime= new long[totalSynapses];
+        weight           = new float[0];
+        eligibility      = new float[0];
+        lastPreSpikeTime = new long[0];
+        lastPostSpikeTime= new long[0];
 
-        delayNanos       = new long[totalSynapses];
-        myelinFactor     = new float[totalSynapses];
+        delayNanos       = new long[0];
+        myelinFactor     = new float[0];
 
-        activityCounter  = new int[totalSynapses];
-        lastDecayTime    = new long[totalSynapses];
-        lastEligibilityTime    = new long[totalSynapses];
-        lastHomeostasisTime    = new long[totalSynapses];
+        activityCounter  = new int[0];
+        lastDecayTime    = new long[0];
+        lastEligibilityTime    = new long[0];
+        lastHomeostasisTime    = new long[0];
         
         flags = new byte[totalSynapses];
     }

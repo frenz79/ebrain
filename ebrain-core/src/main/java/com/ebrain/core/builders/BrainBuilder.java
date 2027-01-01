@@ -1,11 +1,11 @@
 package com.ebrain.core.builders;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -24,20 +24,24 @@ import com.ebrain.core.utils.FibonacciSphere;
 import com.ebrain.core.utils.Maths;
 import com.ebrain.core.utils.Point3f;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
 public class BrainBuilder {
 
 	final Logger logger = LogManager.getLogger(this.getClass());
 	
 	private final BrainConfig cfg;
-	private final Random rnd = new Random(System.nanoTime());
+	private final Random rnd;
 	
 	public BrainBuilder(BrainConfig cfg) {
 		this.cfg = cfg;
+		this.rnd = new Random(cfg.getRandomSeed());
 	}
 
 	public Brain build() {
 		logger.info("Starting to build the eBrain");
-		Brain brain = new Brain();
+		long buildStartTime = System.nanoTime();
+		Brain brain = new Brain(cfg.getHemisphereCount());
 				
 		int neuronsCount = 0;
 		
@@ -55,31 +59,42 @@ public class BrainBuilder {
 		
 		logger.info("Populating Hemispheres");
 		neuronsCount = 0;
+		long startTime = System.nanoTime();
 		for ( Hemisphere e : brain.getHemispheres() ) {
+			HemisphereConfig eCfg = e.getHemisphereConfig();
 			for ( Layer l : e.getLayers()) {
-				populate(e.getHemisphereConfig(), l, neurons, neuronsCount );
+				populate(eCfg, l, neurons, neuronsCount );
 				l.setNeuronStartId(neuronsCount);
-				l.initialize(brain.getNeurons(), e.getHemisphereConfig().getCenter());
+				l.initialize(brain.getNeurons(), eCfg.getCenter());
 				neuronsCount += l.getNeuronsCount();
 			}
 		}
+		long endTime = System.nanoTime();
+		logger.info("Populated with:{} neurons in:{}ms", neuronsCount, TimeUnit.NANOSECONDS.toMillis(endTime-startTime));
 		
-		logger.info("Creating Intra-Hemisphere Synapses");		
+		logger.info("Creating Intra-Hemisphere Synapses");	
+		startTime = System.nanoTime();
 		SynapseTempContainer intraSynapses = buildIntraSynapses( brain );
-		logger.info("Created:{} Synapses", intraSynapses.counter());	
+		endTime = System.nanoTime();
+		logger.info("Created:{} Synapses in:{}ms", intraSynapses.counter(), TimeUnit.NANOSECONDS.toMillis(endTime-startTime));	
 		
-		logger.info("Creating Extra-Hemisphere Synapses");		
+		logger.info("Creating Extra-Hemisphere Synapses");	
+		startTime = System.nanoTime();
 		SynapseTempContainer extraSynapses = buildExtraSynapses( brain );
-		logger.info("Created:{} Synapses", extraSynapses.counter());
+		endTime = System.nanoTime();
+		logger.info("Created:{} Synapses in:{}ms", extraSynapses.counter(), TimeUnit.NANOSECONDS.toMillis(endTime-startTime));
 		
 		logger.info("Merging and storing into Synapses SOA");
 		SynapsesBuilder synBld = Synapses.newBuilder(intraSynapses.counter() + extraSynapses.counter(), neurons);
 		synBld = store(intraSynapses, synBld, brain);
+		intraSynapses.clear();
 		synBld = store(extraSynapses, synBld, brain);
+		extraSynapses.clear();
 		
 		brain.setSynapses(synBld.build());
 		
-		logger.info("eBrain built!");
+		long buildEndTime = System.nanoTime();
+		logger.info("eBrain built in {}ms", TimeUnit.NANOSECONDS.toMillis(buildEndTime-buildStartTime));
 		return brain;
 	}
 
@@ -95,6 +110,7 @@ public class BrainBuilder {
 						.getCellSize();
 				synBld = synBld.link(e.getKey(), syn.dstNeuron(), syn.distance(), nearDistanceThreshold).next();	
 			}
+			e.getValue().clear();
 		}
 		return synBld;
 	}
@@ -102,6 +118,10 @@ public class BrainBuilder {
 	static record SynapseTempContainer (
 		int counter,
 		Map<Integer,Set<Synapse>> synapses ) {
+
+		public void clear() {
+			synapses.clear();
+		}
 		/**/
 	}
 	
@@ -128,7 +148,8 @@ public class BrainBuilder {
 		CorticalNeurons neurons = brain.getNeurons();
 		
 		// Temporary local collection
-		Map<Integer,Set<Synapse>> synapses = new HashMap<>();
+		Int2ObjectOpenHashMap<Set<Synapse>> synapses = new Int2ObjectOpenHashMap<>(4096);
+		synapses.growthFactor(1);
 		int counter = 0;
 		
 		for ( ConnectivityConfig c : cfg.getHemispheresConnectivityConfigs() ) {
@@ -184,13 +205,15 @@ public class BrainBuilder {
 		CorticalNeurons neurons = brain.getNeurons();
 		
 		// Temporary local collection
-		Map<Integer,Set<Synapse>> synapses = new HashMap<>();
+		Int2ObjectOpenHashMap<Set<Synapse>> synapses = new Int2ObjectOpenHashMap<>(4096);
+		synapses.growthFactor(1);
 		int counter = 0;
 		
 		for ( Hemisphere e : brain.getHemispheres() ) {
 			for ( ConnectivityConfig c : e.getHemisphereConfig().getConnectivityConfigs() ) {
 				Layer srcLayer = e.getLayer( c.getSrcLayer() );
 				Layer dstLayer = e.getLayer( c.getDstLayer() );
+				Point3f center = e.getHemisphereConfig().getCenter();
 				
 				int startId = srcLayer.getNeuronStartId();
 				
@@ -204,7 +227,7 @@ public class BrainBuilder {
 					float zSearch = neurons.posZ[srcN];
 					
 					if (srcLayer!=dstLayer) {
-						Point3f prj = projectNeuron(xSearch, ySearch, zSearch, e.getHemisphereConfig().getCenter(), dstLayer);
+						Point3f prj = projectNeuron(xSearch, ySearch, zSearch, center, dstLayer);
 						xSearch = prj.x();
 						ySearch = prj.y();
 						zSearch = prj.z();

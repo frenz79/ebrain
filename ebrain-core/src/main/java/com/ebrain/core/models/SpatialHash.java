@@ -16,7 +16,7 @@ public class SpatialHash {
     public float minX, minY, minZ;
     public float maxX, maxY, maxZ;
     
-    public IntList[] neurons;
+    private IntList[] neurons;
     
 	public SpatialHash() {
 		
@@ -96,7 +96,7 @@ public class SpatialHash {
         int idx = cellIndex( cx, cy, cz);
         IntList list = neurons[idx];
         
-        return list==null?new int[0] : list.toArray();
+        return list==null?new int[0] : list.getInternalArray();
     }
 
     private int cellIndex( int x, int y, int z) {
@@ -132,7 +132,7 @@ public class SpatialHash {
     	    	}	
         	}
     	}
-    	return result.toArray();
+    	return result.getInternalArray();
     }
 
 	public double getCellSize() {

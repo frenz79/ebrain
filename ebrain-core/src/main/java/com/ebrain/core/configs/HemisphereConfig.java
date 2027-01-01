@@ -15,22 +15,24 @@ public class HemisphereConfig {
 		
 	private Point3f center;
 	private final byte hemisphereId;
+	private final int layersCount;
 	
-	private HemisphereConfig(byte id) {
+	private HemisphereConfig(byte id, int layersCount) {
 		super();
 		this.hemisphereId = id;
+		this.layersCount = layersCount;
 	}
 	
-	public static synchronized HemisphereConfigBuilder newBuilder(byte id) {
-		return new HemisphereConfigBuilder(id);
+	public static synchronized HemisphereConfigBuilder newBuilder(byte id, int layersCount) {
+		return new HemisphereConfigBuilder(id, layersCount);
 	}
 	
 	public static class HemisphereConfigBuilder {
 		private final HemisphereConfig cfg;
 
-		public HemisphereConfigBuilder(byte id) {
+		public HemisphereConfigBuilder(byte id, int hemispheresCount) {
 			super();
-			this.cfg = new HemisphereConfig(id);
+			this.cfg = new HemisphereConfig(id, hemispheresCount);
 		}
 		
 		public HemisphereConfigBuilder center( Point3f center ) {
@@ -75,5 +77,9 @@ public class HemisphereConfig {
 
 	public List<ConnectivityConfig> getConnectivityConfigs() {
 		return connectivityConfigs;
+	}
+
+	public int getLayersCount() {
+		return layersCount;
 	}
 }
