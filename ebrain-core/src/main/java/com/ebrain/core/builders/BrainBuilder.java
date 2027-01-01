@@ -116,10 +116,12 @@ public class BrainBuilder {
 		Int2FloatOpenHashMap[] byNeuron = container.synapseByNeuron();
 		
 		// Precompute for faster lookup
-		float[][] nearDistanceThresholdMatrix = new float[brain.getHemispheres().length][16];
+		float[][] nearDistanceThresholdMatrix = new float[brain.getHemispheres().length][];
 		for (Hemisphere e : brain.getHemispheres() ) {
+			int h = e.getHemisphereId();
+			nearDistanceThresholdMatrix[h] = new float[e.getLayers().length];
 			for ( var l : e.getLayers() ) {
-				nearDistanceThresholdMatrix[e.getHemisphereId()][l.getLayerId()] 
+				nearDistanceThresholdMatrix[h][l.getLayerId()] 
 					= (float)l.getSpatialHash().getCellSize();
 			}
 		}
