@@ -21,6 +21,7 @@ public class SynapsesBuilder extends AbstractBuilder {
 		this.synapses = synapses;
 		this.neurons = neurons;
 		this.synapticBranches = synapticBranches;
+		this.synapses.setSynapticBranches(synapticBranches);
 	}
 	
 	public SynapsesBuilder( Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches ) {
@@ -136,5 +137,9 @@ public class SynapsesBuilder extends AbstractBuilder {
 	public SynapsesBuilder ensureCapacity(int newCapacity) {
 		synapses.ensureCapacity(newCapacity);
 		return this;
+	}
+
+	public SynapticBranches getSynapticBranches() {
+		return synapticBranches;
 	}
 }

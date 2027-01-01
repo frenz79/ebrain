@@ -53,4 +53,10 @@ public final class SynapticBranches {
     	else
     		clearActive(bId);
 	}
+    
+    public void compact() {
+    	for(int i=0; i<synapses.length; i++) {
+    		synapses[i].compact();
+    	}
+    }
 }

@@ -78,6 +78,13 @@ public class BrainBuilder {
 		endTime = System.nanoTime();
 		logger.info("Created:{} Synapses in:{}ms", intraSynapses.counter(), TimeUnit.NANOSECONDS.toMillis(endTime-startTime));	
 		
+		logger.info("Merging and storing into Synapses SOA");
+		int intraSynapsesCount = intraSynapses.counter();
+		SynapsesBuilder synBld = Synapses.newBuilder(intraSynapsesCount, neurons);
+		synBld = store(intraSynapses, synBld, brain);
+		// Free-up some space
+		intraSynapses.clear();
+		
 		logger.info("Creating Extra-Hemisphere Synapses");	
 		startTime = System.nanoTime();
 		SynapseTempContainer extraSynapses = buildExtraSynapses( brain );
@@ -85,20 +92,23 @@ public class BrainBuilder {
 		logger.info("Created:{} Synapses in:{}ms", extraSynapses.counter(), TimeUnit.NANOSECONDS.toMillis(endTime-startTime));
 		
 		logger.info("Merging and storing into Synapses SOA");
+		//int intraSynapsesCount = intraSynapses.counter();
+		int extraSynapsesCount = extraSynapses.counter();
 		// Lower initial capacity
-		SynapsesBuilder synBld = Synapses.newBuilder(intraSynapses.counter(), neurons);
-		synBld = store(intraSynapses, synBld, brain);
+		//SynapsesBuilder synBld = Synapses.newBuilder(intraSynapsesCount, neurons);
+		//synBld = store(intraSynapses, synBld, brain);
 		// Free-up some space
-		intraSynapses.clear();
+		//intraSynapses.clear();
 		// Add the missing capacity
-		synBld.ensureCapacity( intraSynapses.counter() + extraSynapses.counter() );
+		synBld.ensureCapacity( intraSynapsesCount + extraSynapsesCount );
 		synBld = store(extraSynapses, synBld, brain);
 		// Free-up some space
 		extraSynapses.clear();
 		
 		Synapses synapses = synBld.build();
 		// Prepare for plasticity settings
-		synapses.prepare();
+		synapses.prepareForDynamicData();
+		synapses.compact();
 		
 		// TODO: plasticity params here..
 		

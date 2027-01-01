@@ -36,7 +36,10 @@ public final class Synapses {
 	public byte[] flags;
 
 	private int totalSynapses;
-
+	private boolean prepareCalled = false;
+	
+	private SynapticBranches synapticBranches;
+	
 	public Synapses(int totalSynapses) {
 		this.srcNeuronId = new int[totalSynapses];
 		this.dstNeuronId = new int[totalSynapses];
@@ -49,7 +52,10 @@ public final class Synapses {
 		this.totalSynapses = totalSynapses;
 	}
 
-	public void prepare() {
+	public synchronized void prepareForDynamicData() {
+		if (prepareCalled)
+			throw new IllegalArgumentException("prepareForDynamicData() has already been called");
+		
 		this.weight           = new float[totalSynapses];
 		this.eligibility      = new float[totalSynapses];
 		this.lastPreSpikeTime = new long[totalSynapses];
@@ -62,6 +68,8 @@ public final class Synapses {
 		this.lastDecayTime    = new long[totalSynapses];
 		this.lastEligibilityTime    = new long[totalSynapses];
 		this.lastHomeostasisTime    = new long[totalSynapses];
+		
+		prepareCalled = true;
 	}
 	
 	public void ensureCapacity(int newCapacity) {
@@ -82,6 +90,10 @@ public final class Synapses {
 				new SynapticBranches(neurons.getTotalNeurons()));
 	}
 
+	public void compact() {
+		synapticBranches.compact();
+	}
+	
 	public void setEnabled( int synId ) {
 		flags[synId] |= 0b00000001; // set bit 0
 	}
@@ -108,5 +120,13 @@ public final class Synapses {
 
 	public boolean isInhibitory (int synId) {
 		return (flags[synId] & 0b00000010) != 0;
+	}
+
+	public SynapticBranches getSynapticBranches() {
+		return synapticBranches;
+	}
+
+	public void setSynapticBranches(SynapticBranches synapticBranches) {
+		this.synapticBranches = synapticBranches;
 	}
 }
