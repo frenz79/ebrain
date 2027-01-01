@@ -14,16 +14,17 @@ public class SynapsesBuilder {
 	private final CorticalNeurons neurons;
 	private final SynapticBranches synapticBranches;
 	private int id = 0;
-	
-	SynapsesBuilder( Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches, int id ) {
+		
+	public SynapsesBuilder( Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches ) {
 		this.synapses = synapses;
 		this.neurons = neurons;
 		this.synapticBranches = synapticBranches;
 		this.synapses.setSynapticBranches(synapticBranches);
 	}
 	
-	public SynapsesBuilder( Synapses synapses, CorticalNeurons neurons, SynapticBranches synapticBranches ) {
-		this(synapses, neurons, synapticBranches, 0);
+	public SynapsesBuilder next() {
+		id++;
+		return this;
 	}
 	
 	public SynapsesBuilder append( int srcNeuron, int dstNeuron, float distance, float nearDistanceThreshold ) {
@@ -91,7 +92,6 @@ public class SynapsesBuilder {
 			this.synapses.dstBranchId[id] = dstBranchId;
 			this.synapticBranches.synapses[dstBranchId].add(id);
 		}
-		id++;
 		return this;
 	}
 	
@@ -135,5 +135,10 @@ public class SynapsesBuilder {
 
 	public SynapticBranches getSynapticBranches() {
 		return synapticBranches;
+	}
+
+	public SynapsesBuilder prepareForDynamicData() {
+		synapses.prepareForDynamicData();
+		return this;
 	}
 }

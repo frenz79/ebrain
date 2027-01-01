@@ -138,7 +138,7 @@ public class BrainBuilder {
 						.getLayer(dstLayer)
 						.getSpatialHash()
 						.getCellSize();*/
-				synBld.append(srcN, dstN, distance, nearDistanceThreshold);	
+				synBld.append(srcN, dstN, distance, nearDistanceThreshold).next();	
 			}
 			byNeuron[srcN]=null;
 		}
