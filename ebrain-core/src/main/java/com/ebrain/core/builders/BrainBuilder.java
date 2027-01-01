@@ -1,10 +1,7 @@
 package com.ebrain.core.builders;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Map.Entry;
+import java.util.Arrays;
 import java.util.Random;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.logging.log4j.LogManager;
@@ -24,7 +21,8 @@ import com.ebrain.core.utils.FibonacciSphere;
 import com.ebrain.core.utils.Maths;
 import com.ebrain.core.utils.Point3f;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2FloatMap.Entry;
+import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 
 public class BrainBuilder {
 
@@ -92,13 +90,7 @@ public class BrainBuilder {
 		logger.info("Created:{} Synapses in:{}ms", extraSynapses.counter(), TimeUnit.NANOSECONDS.toMillis(endTime-startTime));
 		
 		logger.info("Merging and storing into Synapses SOA");
-		//int intraSynapsesCount = intraSynapses.counter();
 		int extraSynapsesCount = extraSynapses.counter();
-		// Lower initial capacity
-		//SynapsesBuilder synBld = Synapses.newBuilder(intraSynapsesCount, neurons);
-		//synBld = store(intraSynapses, synBld, brain);
-		// Free-up some space
-		//intraSynapses.clear();
 		// Add the missing capacity
 		synBld.ensureCapacity( intraSynapsesCount + extraSynapsesCount );
 		synBld = store(extraSynapses, synBld, brain);
@@ -119,59 +111,71 @@ public class BrainBuilder {
 		return brain;
 	}
 
-	private SynapsesBuilder store(SynapseTempContainer synapses, SynapsesBuilder synBld, Brain brain) {
+	private SynapsesBuilder store(SynapseTempContainer container, SynapsesBuilder synBld, Brain brain) {
 		CorticalNeurons neurons = brain.getNeurons();
-		for ( Entry<Integer, Set<Synapse>> e : synapses.synapses().entrySet() ) {
-			for ( Synapse syn : e.getValue() ) {
-				byte dstHemisphere = neurons.getHemisphereId(syn.dstNeuron());
-				byte dstLayer = neurons.getLayerId(syn.dstNeuron());
+		
+		Int2FloatOpenHashMap[] byNeuron = container.synapseByNeuron();
+				
+		for(int srcN=0; srcN<byNeuron.length; srcN++) {
+			var connections = byNeuron[srcN];
+			if (connections==null) continue;
+			
+			for ( Entry entry : connections.int2FloatEntrySet() ) {
+				int dstN = entry.getIntKey();
+				float distance = entry.getFloatValue();
+						
+				byte dstHemisphere = neurons.getHemisphereId(dstN);
+				byte dstLayer = neurons.getLayerId(dstN);
 				float nearDistanceThreshold = (float)brain.getHemisphere(dstHemisphere)
 						.getLayer(dstLayer)
 						.getSpatialHash()
 						.getCellSize();
-				synBld = synBld.link(e.getKey(), syn.dstNeuron(), syn.distance(), nearDistanceThreshold).next();	
+				synBld = synBld.link(srcN, dstN, distance, nearDistanceThreshold).next();	
 			}
-			e.getValue().clear();
+			byNeuron[srcN]=null;
 		}
 		return synBld;
 	}
 
-	static record SynapseTempContainer (
-		int counter,
-		Map<Integer,Set<Synapse>> synapses ) {
-
+	static final class SynapseTempContainer {
+		private int counter;
+		private final Int2FloatOpenHashMap[] synapsesByNeuron;
+		
+		SynapseTempContainer(int totNeurons){
+			this.synapsesByNeuron = new Int2FloatOpenHashMap[totNeurons];
+		}
+		
+		boolean add(int srcN, int dstN, float distance) {
+			var connections = synapsesByNeuron[srcN];
+			if (connections==null) {
+				connections = new Int2FloatOpenHashMap();
+				synapsesByNeuron[srcN] = connections;
+			}
+			
+			if (connections.containsKey(dstN)) return false;
+			
+			connections.put(dstN, distance);
+			counter++;
+			return true;
+		}
+		
+		Int2FloatOpenHashMap[] synapseByNeuron(){
+			return synapsesByNeuron;
+		}
+		
+		public int counter() {
+			return counter;
+		}
+		
 		public void clear() {
-			synapses.clear();
-		}
-		/**/
+			Arrays.fill(synapsesByNeuron, null);
+			counter = 0;
+		}	
 	}
-	
-	static record Synapse (int dstNeuron, float distance) {
-		@Override
-		public int hashCode() {
-			return dstNeuron;
-		}
-
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null)
-				return false;
-			if (getClass() != obj.getClass())
-				return false;
-			Synapse other = (Synapse) obj;
-			return dstNeuron == other.dstNeuron;
-		}/**/
-	}
-	
+		
 	private SynapseTempContainer buildExtraSynapses(Brain brain) {
 		CorticalNeurons neurons = brain.getNeurons();
-		
-		// Temporary local collection
-		Int2ObjectOpenHashMap<Set<Synapse>> synapses = new Int2ObjectOpenHashMap<>(4096);
-		synapses.growthFactor(1);
-		int counter = 0;
+		SynapseTempContainer ret = new SynapseTempContainer(neurons.getTotalNeurons());
 		
 		for ( ConnectivityConfig c : cfg.getHemispheresConnectivityConfigs() ) {
 			Hemisphere srcE = brain.getHemisphere( c.getSrcHemisphere() );
@@ -210,25 +214,18 @@ public class BrainBuilder {
 					}					
 					if ( rnd.nextFloat()>=probability ) {
 						continue;
-					}
-					if ( synapses.computeIfAbsent(srcN, k -> new HashSet<>())
-						.add(new Synapse(dstN, synapseLen))) {
-						counter++;
-					}
+					}					
+					ret.add(srcN, dstN, synapseLen);
 				}
 			}
 		}
 		
-		return new SynapseTempContainer(counter, synapses);
+		return ret;
 	}
 	
 	private SynapseTempContainer buildIntraSynapses(Brain brain) {
 		CorticalNeurons neurons = brain.getNeurons();
-		
-		// Temporary local collection
-		Int2ObjectOpenHashMap<Set<Synapse>> synapses = new Int2ObjectOpenHashMap<>(4096);
-		synapses.growthFactor(1);
-		int counter = 0;
+		SynapseTempContainer ret = new SynapseTempContainer(neurons.getTotalNeurons());
 		
 		for ( Hemisphere e : brain.getHemispheres() ) {
 			for ( ConnectivityConfig c : e.getHemisphereConfig().getConnectivityConfigs() ) {
@@ -281,15 +278,12 @@ public class BrainBuilder {
 						if ( rnd.nextFloat()>=probability ) {
 							continue;
 						}
-						if ( synapses.computeIfAbsent(srcN, k -> new HashSet<>())
-							.add(new Synapse(dstN, synapseLen))) {
-							counter++;
-						}
+						ret.add(srcN, dstN, synapseLen);
 					}
 				}
 			}			
 		}
-		return new SynapseTempContainer(counter, synapses);
+		return ret;
 	}
 
 	private float getConnectionProbability(CorticalNeurons neurons, int dstN,ConnectivityConfig c ){
