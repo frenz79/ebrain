@@ -136,10 +136,7 @@ public class BrainBuilder {
 						
 				byte dstHemisphere = neurons.getHemisphereId(dstN);
 				byte dstLayer = neurons.getLayerId(dstN);
-				float nearDistanceThreshold = nearDistanceThresholdMatrix[dstHemisphere][dstLayer];/*(float)brain.getHemisphere(dstHemisphere)
-						.getLayer(dstLayer)
-						.getSpatialHash()
-						.getCellSize();*/
+				float nearDistanceThreshold = nearDistanceThresholdMatrix[dstHemisphere][dstLayer];
 				synBld.append(srcN, dstN, distance, nearDistanceThreshold).next();	
 			}
 			byNeuron[srcN]=null;
@@ -195,8 +192,8 @@ public class BrainBuilder {
 			Layer dstLayer = dstE.getLayer( c.getDstLayer() );
 			
 			int startId = srcLayer.getNeuronStartId();
-			
-			for ( int srcN = startId; srcN < startId + srcLayer.getNeuronsCount(); srcN++ ) {
+			int endId = startId + srcLayer.getNeuronsCount();
+			for ( int srcN = startId; srcN<endId ; srcN++ ) {
 				float xSrc = neurons.posX[srcN];
 				float ySrc = neurons.posY[srcN];
 				float zSrc = neurons.posZ[srcN];
@@ -219,10 +216,7 @@ public class BrainBuilder {
 
 					float synapseLen = Maths.distance(xSrc, ySrc, zSrc, xDst, yDst, zDst);
 					
-					if ( synapseLen > searchDistance ) {
-						continue;
-					}					
-					if ( rnd.nextFloat()>=probability ) {
+					if ( synapseLen > searchDistance || rnd.nextFloat()>=probability) {
 						continue;
 					}					
 					ret.add(srcN, dstN, synapseLen);
@@ -238,23 +232,25 @@ public class BrainBuilder {
 		SynapseTempContainer ret = new SynapseTempContainer(neurons.getTotalNeurons());
 		
 		for ( Hemisphere e : brain.getHemispheres() ) {
+			final Point3f center = e.getHemisphereConfig().getCenter();
+			
 			for ( ConnectivityConfig c : e.getHemisphereConfig().getConnectivityConfigs() ) {
 				Layer srcLayer = e.getLayer( c.getSrcLayer() );
-				Layer dstLayer = e.getLayer( c.getDstLayer() );
-				Point3f center = e.getHemisphereConfig().getCenter();
+				Layer dstLayer = e.getLayer( c.getDstLayer() );				
+				final boolean sameLayer = srcLayer==dstLayer;
 				
 				int startId = srcLayer.getNeuronStartId();
-				
-				for ( int srcN = startId; srcN < startId + srcLayer.getNeuronsCount(); srcN++ ) {
-					float xSrc = neurons.posX[srcN];
-					float ySrc = neurons.posY[srcN];
-					float zSrc = neurons.posZ[srcN];
+				int endId = startId + srcLayer.getNeuronsCount();
+				for ( int srcN = startId; srcN < endId; srcN++ ) {
+					final float xSrc = neurons.posX[srcN];
+					final float ySrc = neurons.posY[srcN];
+					final float zSrc = neurons.posZ[srcN];
 					
-					float xSearch = neurons.posX[srcN];
-					float ySearch = neurons.posY[srcN];
-					float zSearch = neurons.posZ[srcN];
+					float xSearch = xSrc;
+					float ySearch = ySrc;
+					float zSearch = zSrc;
 					
-					if (srcLayer!=dstLayer) {
+					if (!sameLayer) {
 						Point3f prj = projectNeuron(xSearch, ySearch, zSearch, center, dstLayer);
 						xSearch = prj.x();
 						ySearch = prj.y();
@@ -273,19 +269,16 @@ public class BrainBuilder {
 						if (!isValidNeuron(neurons, dstN, c.getTargetPredicate())) continue;
 												
 						float probability = getConnectionProbability(neurons, dstN, c);
-						float xDst = neurons.posX[dstN];
-						float yDst = neurons.posY[dstN];
-						float zDst = neurons.posZ[dstN];
+						final float xDst = neurons.posX[dstN];
+						final float yDst = neurons.posY[dstN];
+						final float zDst = neurons.posZ[dstN];
 
 						float selectionDistance = Maths.distance(xSearch, ySearch, zSearch, xDst, yDst, zDst);
-						float synapseLen = (srcLayer==dstLayer)
+						float synapseLen = (sameLayer)
 							? selectionDistance 
 							: Maths.distance(xSrc, ySrc, zSrc, xDst, yDst, zDst);
 						
-						if ( selectionDistance > searchDistance ) {
-							continue;
-						}						
-						if ( rnd.nextFloat()>=probability ) {
+						if ( selectionDistance > searchDistance || rnd.nextFloat()>=probability) {
 							continue;
 						}
 						ret.add(srcN, dstN, synapseLen);

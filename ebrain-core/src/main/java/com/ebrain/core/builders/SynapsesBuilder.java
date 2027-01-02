@@ -8,7 +8,7 @@ import com.ebrain.core.utils.Maths;
 
 public class SynapsesBuilder {
 
-	public static final int EXTERNAL_LAYER_ID = 31;
+	public static final byte EXTERNAL_LAYER_ID = 31;
 	
 	private final Synapses synapses;
 	private final CorticalNeurons neurons;
@@ -39,16 +39,16 @@ public class SynapsesBuilder {
 		return link( srcNeuron, dstNeuron, distance, nearDistanceThreshold );
 	}
 	
-	private SynapsesBuilder link( int srcNeuron, int dstNeuron, float distance, float nearDistanceThreshold ) {
+	private final SynapsesBuilder link( int srcNeuron, int dstNeuron, float distance, float nearDistanceThreshold ) {
 		this.synapses.srcNeuronId[id] = srcNeuron;
 		this.synapses.dstNeuronId[id] = dstNeuron;	
 		
 		this.synapses.length[id] = distance;
-		int srcLayer = this.neurons.getLayerId(srcNeuron);
-		int dstLayer = this.neurons.getLayerId(dstNeuron);
+		byte srcLayer = this.neurons.getLayerId(srcNeuron);
+		byte dstLayer = this.neurons.getLayerId(dstNeuron);
 		
-		int srcHemisphere = this.neurons.getHemisphereId(srcNeuron);
-		int dstHemisphere = this.neurons.getHemisphereId(dstNeuron);
+		byte srcHemisphere = this.neurons.getHemisphereId(srcNeuron);
+		byte dstHemisphere = this.neurons.getHemisphereId(dstNeuron);
 		
 		int srcBranchId = -1;
 		int dstBranchId = -1;

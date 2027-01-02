@@ -49,6 +49,7 @@ public final class IntList {
 		if (size == data.length)
 			return;
 		data = Arrays.copyOf(data, size);
+		size = data.length;
 	}
 
 	public boolean isEmpty() {
@@ -58,5 +59,4 @@ public final class IntList {
 	public int[] getData() {
 		return data;
 	}
-
 }
