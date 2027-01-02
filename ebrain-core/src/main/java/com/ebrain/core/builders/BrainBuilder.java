@@ -108,7 +108,7 @@ public class BrainBuilder {
 		startTime = System.nanoTime();
 		fillPlasticitySettings(brain, synapses);
 		endTime = System.nanoTime();
-		logger.info("Plasticity set for alla synapses in:{}ms", extraSynapses.counter(), TimeUnit.NANOSECONDS.toMillis(endTime-startTime));
+		logger.info("Plasticity set for alla synapses in:{}ms", TimeUnit.NANOSECONDS.toMillis(endTime-startTime));
 		
 		brain.setSynapses(synapses);
 		
@@ -143,11 +143,14 @@ public class BrainBuilder {
 			int srcN = synapses.srcNeuronId[syn];
 			byte hemisphereId = neurons.getHemisphereId(srcN);
 			byte layerId = neurons.getLayerId(srcN);
-			
+			boolean inhibitory = neurons.isInhibitory(srcN);
+				
+			synapses.setPlasticityType(syn, !inhibitory);
+					
 			SynapticPlasticityConfig plasticityConfig = plasticityConfigs[hemisphereId][layerId];
 			if (plasticityConfig==null) continue;
-			
-			if (synapses.isInhibitory(syn)) {
+						
+			if (inhibitory) {
 				var synCfg = plasticityConfig.inhibitory();
 				
 				synapses.baseSpeed[syn] = 0;
