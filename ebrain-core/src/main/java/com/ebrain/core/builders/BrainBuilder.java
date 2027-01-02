@@ -11,6 +11,9 @@ import com.ebrain.core.configs.ConnectivityConfig;
 import com.ebrain.core.configs.ConnectivityConfig.TargetPredicate;
 import com.ebrain.core.configs.HemisphereConfig;
 import com.ebrain.core.configs.LayerConfig;
+import com.ebrain.core.configs.SynapticPlasticityConfig;
+import com.ebrain.core.configs.SynapticPlasticityConfig.ExcitatorySynapticPlasticityConfig;
+import com.ebrain.core.configs.SynapticPlasticityConfig.InhibitorySynapticPlasticityConfig;
 import com.ebrain.core.models.Brain;
 import com.ebrain.core.models.CorticalNeurons;
 import com.ebrain.core.models.Hemisphere;
@@ -102,7 +105,10 @@ public class BrainBuilder {
 		synapses.compact();
 		
 		logger.info("Setting synapses plasticity params");
-		// TODO: plasticity params here..
+		startTime = System.nanoTime();
+		fillPlasticitySettings(brain, synapses);
+		endTime = System.nanoTime();
+		logger.info("Plasticity set for alla synapses in:{}ms", extraSynapses.counter(), TimeUnit.NANOSECONDS.toMillis(endTime-startTime));
 		
 		brain.setSynapses(synapses);
 		
@@ -111,16 +117,85 @@ public class BrainBuilder {
 		return brain;
 	}
 
+	private void fillPlasticitySettings(Brain brain, Synapses synapses) {
+		CorticalNeurons neurons = brain.getNeurons();
+		SynapticPlasticityConfig[][] plasticityConfigs = new SynapticPlasticityConfig[brain.getHemispheresCount()][];
+		
+		for (Hemisphere e : brain.getHemispheres() ) {
+			byte h = e.getHemisphereId();
+			plasticityConfigs[h] = new SynapticPlasticityConfig[e.getLayersCount()];
+			
+			SynapticPlasticityConfig defaultSettings = brain.getHemisphere(h)
+					.getHemisphereConfig()
+					.getDefaultSynapticPlasticityConfig();
+			
+			for ( var l : e.getLayers() ) {
+				SynapticPlasticityConfig layerSettings = brain.getHemisphere(h)
+						.getHemisphereConfig()
+						.getLayerConfig(l.getLayerId())
+						.getSynapticPlasticityConfig();
+				
+				plasticityConfigs[h][l.getLayerId()] = merge( defaultSettings, layerSettings );
+			}
+		}
+		
+		for( int syn=0; syn<synapses.srcNeuronId.length; syn++ ) {
+			int srcN = synapses.srcNeuronId[syn];
+			byte hemisphereId = neurons.getHemisphereId(srcN);
+			byte layerId = neurons.getLayerId(srcN);
+			
+			SynapticPlasticityConfig plasticityConfig = plasticityConfigs[hemisphereId][layerId];
+			if (plasticityConfig==null) continue;
+			
+			if (synapses.isInhibitory(syn)) {
+				var synCfg = plasticityConfig.inhibitory();
+				
+				synapses.baseSpeed[syn] = 0;
+				synapses.weight[syn] = synCfg.INITIAL_WEIGHT;
+				synapses.eligibility[syn] = 0;
+				synapses.delayNanos[syn] = 0;
+				synapses.myelinFactor[syn] = 0;
+			} else {
+				var synCfg = plasticityConfig.excitatory();
+				
+				synapses.weight[syn] = synCfg.INITIAL_WEIGHT;
+				synapses.eligibility[syn] = synCfg.ELIGIBILITY_DECAY_NANOS;
+				synapses.baseSpeed[syn] = 0;
+				synapses.delayNanos[syn] = 0;
+				synapses.myelinFactor[syn] = 0;
+			}
+		}
+	}
+
+	private SynapticPlasticityConfig merge(SynapticPlasticityConfig defaultSettings, SynapticPlasticityConfig layerSettings) {
+		if (layerSettings==null && defaultSettings==null)
+			return null;
+		
+		if (layerSettings==null)
+			return defaultSettings;
+		
+		if (defaultSettings==null)
+			return layerSettings;
+				
+		ExcitatorySynapticPlasticityConfig mergedEx = 
+			defaultSettings.excitatory().overrideWith( layerSettings.excitatory() );
+		
+		InhibitorySynapticPlasticityConfig mergedIn = 
+				defaultSettings.inhibitory().overrideWith( layerSettings.inhibitory() );
+		
+		return new SynapticPlasticityConfig(mergedEx, mergedIn);
+	}
+
 	private SynapsesBuilder store(SynapseTempContainer container, SynapsesBuilder synBld, Brain brain) {
 		CorticalNeurons neurons = brain.getNeurons();
 		
 		Int2FloatOpenHashMap[] byNeuron = container.synapseByNeuron();
 		
 		// Precompute for faster lookup
-		float[][] nearDistanceThresholdMatrix = new float[brain.getHemispheres().length][];
+		float[][] nearDistanceThresholdMatrix = new float[brain.getHemispheresCount()][];
 		for (Hemisphere e : brain.getHemispheres() ) {
-			int h = e.getHemisphereId();
-			nearDistanceThresholdMatrix[h] = new float[e.getLayers().length];
+			byte h = e.getHemisphereId();
+			nearDistanceThresholdMatrix[h] = new float[e.getLayersCount()];
 			for ( var l : e.getLayers() ) {
 				nearDistanceThresholdMatrix[h][l.getLayerId()] 
 					= (float)l.getSpatialHash().getCellSize();

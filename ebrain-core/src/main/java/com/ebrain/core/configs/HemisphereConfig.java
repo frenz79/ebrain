@@ -100,4 +100,11 @@ public class HemisphereConfig {
 	public SynapticPlasticityConfig getDefaultSynapticPlasticityConfig() {
 		return defaultSynapticPlasticityConfig;
 	}
+
+	public LayerConfig getLayerConfig(byte layerId) {
+		var l = layersConfigs.get(layerId);
+		if (l.getLayerId()!=layerId)
+			throw new IllegalArgumentException("Invalid layer config for layerId:%s".formatted(String.valueOf(layerId)));
+		return l;
+	}
 }

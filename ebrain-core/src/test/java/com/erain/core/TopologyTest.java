@@ -16,7 +16,6 @@ import com.ebrain.core.configs.ConnectivityConfig.DistanceRule;
 import com.ebrain.core.configs.HemisphereConfig;
 import com.ebrain.core.configs.LayerConfig;
 import com.ebrain.core.configs.SynapticPlasticityConfig;
-import com.ebrain.core.configs.SynapticPlasticityConfig.ExcitatorySynapticPlasticityConfig;
 import com.ebrain.core.models.Brain;
 import com.ebrain.core.models.CorticalNeurons;
 import com.ebrain.core.models.Hemisphere;

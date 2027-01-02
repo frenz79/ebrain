@@ -45,4 +45,8 @@ public class Brain {
 	public Hemisphere getHemisphere(byte l) {
 		return hemispheres[l];
 	}
+
+	public int getHemispheresCount() {
+		return hemispheres.length;
+	}
 }

@@ -46,7 +46,6 @@ public final class Synapses {
 		this.srcBranchId = new int[totalSynapses];
 		this.dstBranchId = new int[totalSynapses];
 		this.length      = new float[totalSynapses];
-		this.baseSpeed   = new float[totalSynapses];
 
 		this.flags = new byte[totalSynapses];
 		this.totalSynapses = totalSynapses;
@@ -60,7 +59,8 @@ public final class Synapses {
 		this.eligibility      = new float[totalSynapses];
 		this.lastPreSpikeTime = new long[totalSynapses];
 		this.lastPostSpikeTime= new long[totalSynapses];
-
+		this.baseSpeed  	  = new float[totalSynapses];
+		
 		this.delayNanos       = new long[totalSynapses];
 		this.myelinFactor     = new float[totalSynapses];
 
@@ -78,7 +78,6 @@ public final class Synapses {
 		this.srcBranchId   = Arrays.copyOf(srcBranchId, newCapacity);
 		this.dstBranchId   = Arrays.copyOf(dstBranchId, newCapacity);
 		this.length        = Arrays.copyOf(length, newCapacity);
-		this.baseSpeed     = Arrays.copyOf(baseSpeed, newCapacity);
 		this.flags 		   = Arrays.copyOf(flags, newCapacity);
 		this.totalSynapses = newCapacity;
 	}

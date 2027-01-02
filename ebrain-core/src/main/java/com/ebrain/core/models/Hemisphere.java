@@ -34,6 +34,10 @@ public class Hemisphere {
 	public Layer[] getLayers() {
 		return layers;
 	}
+	
+	public int getLayersCount() {
+		return layers.length;
+	}
 
 	public HemisphereConfig getHemisphereConfig() {
 		return hemisphereConfig;
