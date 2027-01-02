@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.ebrain.core.builders.ConnectivityConfigBuilder;
-import com.ebrain.core.configs.LayerConfig.LayerConfigBuilder;
+import com.ebrain.core.builders.ExcitatorySynapticPlasticityConfigBuilder;
+import com.ebrain.core.builders.InhibitorySynapticPlasticityConfigBuilder;
+import com.ebrain.core.builders.LayerConfigBuilder;
 import com.ebrain.core.utils.Point3f;
 
 public class HemisphereConfig {
@@ -13,6 +15,8 @@ public class HemisphereConfig {
 	
 	private List<ConnectivityConfig> connectivityConfigs = new ArrayList<>();
 		
+	private SynapticPlasticityConfig defaultSynapticPlasticityConfig;
+	
 	private Point3f center;
 	private final byte hemisphereId;
 	private final int layersCount;
@@ -58,6 +62,16 @@ public class HemisphereConfig {
 			return this;
 		}
 		
+		public HemisphereConfigBuilder defaultPlasticityConfig(ExcitatorySynapticPlasticityConfigBuilder b1,
+				InhibitorySynapticPlasticityConfigBuilder b2) {
+			return defaultPlasticityConfig(new SynapticPlasticityConfig(b1.build(), b2.build()));
+		}
+		
+		public HemisphereConfigBuilder defaultPlasticityConfig( SynapticPlasticityConfig s ) {
+			this.cfg.defaultSynapticPlasticityConfig = s;
+			return this;
+		}
+		
 		public HemisphereConfig build() {
 			return cfg;
 		}
@@ -81,5 +95,9 @@ public class HemisphereConfig {
 
 	public int getLayersCount() {
 		return layersCount;
+	}
+
+	public SynapticPlasticityConfig getDefaultSynapticPlasticityConfig() {
+		return defaultSynapticPlasticityConfig;
 	}
 }

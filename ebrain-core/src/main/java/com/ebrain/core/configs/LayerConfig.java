@@ -1,13 +1,16 @@
 package com.ebrain.core.configs;
 
+import com.ebrain.core.builders.LayerConfigBuilder;
+
 public class LayerConfig {
 
 	private final byte layerId;
 	private final float radius;
 	private final int neurons;
-	private float inhibitorFreq;
+	public float inhibitorFreq;
+	public SynapticPlasticityConfig synapticPlasticityConfig;
 	
-	private LayerConfig( byte layerId, float radius, int neurons) {
+	public LayerConfig( byte layerId, float radius, int neurons) {
 		this.layerId = layerId;
 		this.radius = radius;
 		this.neurons = neurons;
@@ -21,24 +24,6 @@ public class LayerConfig {
 		return new LayerConfigBuilder(layerId, radius, neurons);
 	}
 	
-	public static class LayerConfigBuilder {
-		private final LayerConfig cfg;
-
-		public LayerConfigBuilder( byte layerId, float radius, int neurons) {
-			super();
-			this.cfg = new LayerConfig(layerId, radius, neurons);
-		}
-				
-		public LayerConfigBuilder inhibitorFreq( float freq ) {
-			cfg.inhibitorFreq = freq;
-			return this;
-		}
-		
-		public LayerConfig build() {
-			return cfg;
-		}
-	}
-
 	public float getRadius() {
 		return radius;
 	}
@@ -49,5 +34,9 @@ public class LayerConfig {
 
 	public float getInhibitorFreq() {
 		return inhibitorFreq;
+	}
+
+	public SynapticPlasticityConfig getSynapticPlasticityConfig() {
+		return synapticPlasticityConfig;
 	}
 }

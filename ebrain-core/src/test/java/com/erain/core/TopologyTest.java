@@ -15,6 +15,8 @@ import com.ebrain.core.configs.ConnectivityConfig;
 import com.ebrain.core.configs.ConnectivityConfig.DistanceRule;
 import com.ebrain.core.configs.HemisphereConfig;
 import com.ebrain.core.configs.LayerConfig;
+import com.ebrain.core.configs.SynapticPlasticityConfig;
+import com.ebrain.core.configs.SynapticPlasticityConfig.ExcitatorySynapticPlasticityConfig;
 import com.ebrain.core.models.Brain;
 import com.ebrain.core.models.CorticalNeurons;
 import com.ebrain.core.models.Hemisphere;
@@ -25,6 +27,83 @@ import com.ebrain.core.utils.Point3f;
 
 public class TopologyTest {
 
+	@Test
+	void testSynapticPlasticity() throws Exception {
+		BrainConfig brainCfg = BrainConfig.newBuilder(1)
+			.addHemisphere( HemisphereConfig.newBuilder((byte)0, 3) 
+				.center(new Point3f(-1, 1, 0))
+				.defaultPlasticityConfig(
+					SynapticPlasticityConfig.newExcitatoryBuilder()
+				       .STDP(0.010f, 0.009f, 60_000_000L, 120_000_000L)
+				       .weights(0.05f, 0.25f, 0.15f, 0.20f)
+				       .eligibilityDecaySeconds(0.995f)
+				       .plasticity(30f, 5f)
+				       .homeostaticRate(0.010f),
+					SynapticPlasticityConfig.newInhibitoryBuilder()
+				       .weights(0.80f, 3.0f, 0.2f)
+				       .learningRate(0.005f)
+				       .targetFiringRate(2.5f))
+				.addLayer( LayerConfig.newBuilder((byte)0, 7.0f, 100).inhibitorFreq(0.2f)
+						.plasticityConfig(
+							SynapticPlasticityConfig.newExcitatoryBuilder()
+				                .STDP(0.020f, 0.018f, 90_000_000L, 150_000_000L)
+				                .weights(0.05f, 0.25f, 0.17f, 0.20f)
+				                .eligibilityDecaySeconds(0.990f)
+				                .plasticity(10f, 2f)
+				                .homeostaticRate(0.020f),
+							SynapticPlasticityConfig.newInhibitoryBuilder()
+				                .weights(1.80f, 4.0f, 0.5f)
+				                .learningRate(0.015f)
+				                .targetFiringRate(2.7f)
+						))
+				.addLayer( LayerConfig.newBuilder((byte)1, 6.0f,  90).inhibitorFreq(0.2f) 
+						.plasticityConfig(
+							SynapticPlasticityConfig.newExcitatoryBuilder(),
+							SynapticPlasticityConfig.newInhibitoryBuilder()
+						))
+				.addLayer( LayerConfig.newBuilder((byte)2, 5.0f,  80).inhibitorFreq(0.2f) 
+						.plasticityConfig(
+							SynapticPlasticityConfig.newExcitatoryBuilder(),
+							SynapticPlasticityConfig.newInhibitoryBuilder()
+						))				
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.same((byte)0,(byte)0)
+					.radius(0.5f)
+					.factor(0.8f)	
+				)
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.src((byte)0,(byte)0).dst((byte)0,(byte)1)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.8f)	
+				)
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.src((byte)0,(byte)0).dst((byte)0,(byte)2)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.8f)	
+				)
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.same((byte)0,(byte)1)
+					.radius(0.5f)
+					.factor(0.8f)	
+				)
+				.addConnectivity( ConnectivityConfig.newBuilder()
+					.src((byte)0,(byte)1).dst((byte)0,(byte)2)
+					.distance(DistanceRule.PERC_OF_DST_LAYER_RADIUS, 0.5f)
+					.factor(0.8f)	
+				)
+			).build();
+		
+		Brain brain = Brain.newBuilder( brainCfg ).build();
+		
+		List<ConnectivityConfig> cc = brainCfg.getHemispheresConfigs().get(0).getConnectivityConfigs();
+		
+		assertEquals(5, cc.size());
+		assertEquals(0, cc.get(0).getSrcLayer());
+		assertEquals(0, cc.get(0).getDstLayer());
+		assertEquals(0.8f, cc.get(0).getConnectivityFactor());
+		assertEquals(0.5f, cc.get(0).getConnectivityDistance());
+	}
+	
 	/**
 	 * Run with:
 	-ea

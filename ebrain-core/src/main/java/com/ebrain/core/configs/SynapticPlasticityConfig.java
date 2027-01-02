@@ -1,8 +1,9 @@
 package com.ebrain.core.configs;
 
 import com.ebrain.core.builders.ExcitatorySynapticPlasticityConfigBuilder;
+import com.ebrain.core.builders.InhibitorySynapticPlasticityConfigBuilder;
 
-public record SynapsePlasticityConfig(
+public record SynapticPlasticityConfig(
 	ExcitatorySynapticPlasticityConfig excitatory,
 	InhibitorySynapticPlasticityConfig inhibitory
 ) {
@@ -11,8 +12,8 @@ public record SynapsePlasticityConfig(
 		return new ExcitatorySynapticPlasticityConfigBuilder();
 	}
 	
-	public static synchronized InhibitorySynapticPlasticityConfig newInhibitoryBuilder( ) {
-		return new InhibitorySynapticPlasticityConfig();
+	public static synchronized InhibitorySynapticPlasticityConfigBuilder newInhibitoryBuilder( ) {
+		return new InhibitorySynapticPlasticityConfigBuilder();
 	}	
 	
 	public static class ExcitatorySynapticPlasticityConfig {

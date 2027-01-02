@@ -3,7 +3,6 @@ package com.ebrain.core.models;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import com.ebrain.core.builders.LayerBuilder;
 import com.ebrain.core.configs.LayerConfig;
 import com.ebrain.core.utils.Point3f;
 
@@ -31,10 +30,6 @@ public class Layer {
 		for (int n=getNeuronStartId(); n<getNeuronStartId()+getNeuronsCount(); n++) {
 			this.spatialHash.insertNeuron(n, neurons.posX[n], neurons.posY[n], neurons.posZ[n]);
 		}
-	}
-	
-	public static synchronized LayerBuilder newBuilder( LayerConfig layerConfig ) {
-		return new LayerBuilder(layerConfig);
 	}
 
 	public byte getLayerId() {
