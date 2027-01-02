@@ -16,7 +16,7 @@ public class ConductivityConfigBuilder {
 		return this;
 	}
 	
-	public ConductivityConfigBuilder targetFiringRate(float INITIAL_MYELIN_FACTOR) {
+	public ConductivityConfigBuilder initialMyelinFactor(float INITIAL_MYELIN_FACTOR) {
 		if (INITIAL_MYELIN_FACTOR < 0f) throw new IllegalArgumentException("INITIAL_MYELIN_FACTOR must be >= 0");
 		ret.INITIAL_MYELIN_FACTOR = INITIAL_MYELIN_FACTOR;
 		return this;

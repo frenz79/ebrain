@@ -8,7 +8,7 @@ public final class Synapses {
 
 	// --- Topology ---
 	public int[] srcNeuronId;     	// source neuron
-	public int[] dstNeuronId;    		// target neuron
+	public int[] dstNeuronId;    	// target neuron
 	public int[] srcBranchId; 		// source branch
 	public int[] dstBranchId; 		// target branch
 	public float length[];

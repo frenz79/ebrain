@@ -16,9 +16,17 @@ public class LayerConfigBuilder {
 		return this;
 	}
 	
-	public LayerConfigBuilder plasticityConfig(ExcitatorySynapticPlasticityConfigBuilder b1,
+	public LayerConfigBuilder plasticityConfig(
+			ExcitatorySynapticPlasticityConfigBuilder b1,
+			InhibitorySynapticPlasticityConfigBuilder b2,
+			ConductivityConfigBuilder b3) {
+		return plasticityConfig(new SynapticPlasticityConfig(b1.build(), b2.build(), b3.build()));
+	}
+	
+	public LayerConfigBuilder plasticityConfig(
+			ExcitatorySynapticPlasticityConfigBuilder b1,
 			InhibitorySynapticPlasticityConfigBuilder b2) {
-		return plasticityConfig(new SynapticPlasticityConfig(b1.build(), b2.build()));
+		return plasticityConfig(new SynapticPlasticityConfig(b1.build(), b2.build(), null));
 	}
 	
 	public LayerConfigBuilder plasticityConfig( SynapticPlasticityConfig s ) {

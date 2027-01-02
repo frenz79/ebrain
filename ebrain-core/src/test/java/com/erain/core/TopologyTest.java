@@ -41,7 +41,10 @@ public class TopologyTest {
 					SynapticPlasticityConfig.newInhibitoryBuilder()
 				       .weights(0.80f, 3.0f, 0.2f)
 				       .learningRate(0.005f)
-				       .targetFiringRate(2.5f))
+				       .targetFiringRate(2.5f),   
+				    SynapticPlasticityConfig.newConductivityBuilder()
+				       .baseSpeed(1.0f)
+				       .initialMyelinFactor(0.2f))
 				.addLayer( LayerConfig.newBuilder((byte)0, 7.0f, 100).inhibitorFreq(0.2f)
 						.plasticityConfig(
 							SynapticPlasticityConfig.newExcitatoryBuilder()

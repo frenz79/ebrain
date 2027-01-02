@@ -3,6 +3,7 @@ package com.ebrain.core.configs;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.ebrain.core.builders.ConductivityConfigBuilder;
 import com.ebrain.core.builders.ConnectivityConfigBuilder;
 import com.ebrain.core.builders.ExcitatorySynapticPlasticityConfigBuilder;
 import com.ebrain.core.builders.InhibitorySynapticPlasticityConfigBuilder;
@@ -62,9 +63,11 @@ public class HemisphereConfig {
 			return this;
 		}
 		
-		public HemisphereConfigBuilder defaultPlasticityConfig(ExcitatorySynapticPlasticityConfigBuilder b1,
-				InhibitorySynapticPlasticityConfigBuilder b2) {
-			return defaultPlasticityConfig(new SynapticPlasticityConfig(b1.build(), b2.build()));
+		public HemisphereConfigBuilder defaultPlasticityConfig(
+				ExcitatorySynapticPlasticityConfigBuilder b1,
+				InhibitorySynapticPlasticityConfigBuilder b2,
+				ConductivityConfigBuilder b3) {
+			return defaultPlasticityConfig(new SynapticPlasticityConfig(b1.build(), b2.build(), b3.build()));
 		}
 		
 		public HemisphereConfigBuilder defaultPlasticityConfig( SynapticPlasticityConfig s ) {
