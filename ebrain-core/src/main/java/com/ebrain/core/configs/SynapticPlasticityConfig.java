@@ -1,11 +1,13 @@
 package com.ebrain.core.configs;
 
+import com.ebrain.core.builders.ConductivityConfigBuilder;
 import com.ebrain.core.builders.ExcitatorySynapticPlasticityConfigBuilder;
 import com.ebrain.core.builders.InhibitorySynapticPlasticityConfigBuilder;
 
 public record SynapticPlasticityConfig(
 	ExcitatorySynapticPlasticityConfig excitatory,
-	InhibitorySynapticPlasticityConfig inhibitory
+	InhibitorySynapticPlasticityConfig inhibitory,
+	ConductivityConfig conductivity
 ) {
 	private static final float NOT_SET_FLOAT_VALUE = Float.NaN;
 	private static final long NOT_SET_LONG_VALUE = Long.MAX_VALUE;
@@ -29,6 +31,40 @@ public record SynapticPlasticityConfig(
 	public static synchronized InhibitorySynapticPlasticityConfigBuilder newInhibitoryBuilder( ) {
 		return new InhibitorySynapticPlasticityConfigBuilder();
 	}	
+	
+	public static synchronized ConductivityConfigBuilder newConductivityBuilder( ) {
+		return new ConductivityConfigBuilder();
+	}
+	
+	public static class ConductivityConfig {
+		public float BASE_SPEED = NOT_SET_FLOAT_VALUE;	
+		public float INITIAL_MYELIN_FACTOR = NOT_SET_FLOAT_VALUE;
+		
+		public ConductivityConfig overrideWith(ConductivityConfig other) {
+			if (other==null) return this;
+			ConductivityConfig ret = this.copy();
+			
+			if (isSet(other.BASE_SPEED)) ret.BASE_SPEED = other.BASE_SPEED;
+			if (isSet(other.INITIAL_MYELIN_FACTOR)) ret.INITIAL_MYELIN_FACTOR = other.INITIAL_MYELIN_FACTOR;
+			return ret.validate();
+		}
+
+		private ConductivityConfig validate() {
+			if (!isSet(BASE_SPEED) 
+			 || !isSet(INITIAL_MYELIN_FACTOR)) {
+				throw new IllegalArgumentException("Invalid fields detected after merge");
+			}
+			// TODO: validate values too
+			return this;
+		}
+
+		private ConductivityConfig copy() {
+			ConductivityConfig ret = new ConductivityConfig();
+			ret.BASE_SPEED = this.BASE_SPEED;	
+			ret.INITIAL_MYELIN_FACTOR = this.INITIAL_MYELIN_FACTOR;	
+			return ret;
+		}
+	}
 	
 	public static class ExcitatorySynapticPlasticityConfig {
 		public float A_PLUS = NOT_SET_FLOAT_VALUE;	

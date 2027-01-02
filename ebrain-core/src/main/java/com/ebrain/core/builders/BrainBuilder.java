@@ -12,6 +12,7 @@ import com.ebrain.core.configs.ConnectivityConfig.TargetPredicate;
 import com.ebrain.core.configs.HemisphereConfig;
 import com.ebrain.core.configs.LayerConfig;
 import com.ebrain.core.configs.SynapticPlasticityConfig;
+import com.ebrain.core.configs.SynapticPlasticityConfig.ConductivityConfig;
 import com.ebrain.core.configs.SynapticPlasticityConfig.ExcitatorySynapticPlasticityConfig;
 import com.ebrain.core.configs.SynapticPlasticityConfig.InhibitorySynapticPlasticityConfig;
 import com.ebrain.core.models.Brain;
@@ -150,22 +151,18 @@ public class BrainBuilder {
 			SynapticPlasticityConfig plasticityConfig = plasticityConfigs[hemisphereId][layerId];
 			if (plasticityConfig==null) continue;
 						
+			synapses.eligibility[syn] = 0.0f;
+			synapses.delayNanos[syn] = 0;
+			
+			synapses.baseSpeed[syn] = plasticityConfig.conductivity().BASE_SPEED;	
+			synapses.myelinFactor[syn] = plasticityConfig.conductivity().INITIAL_MYELIN_FACTOR;
+			
 			if (inhibitory) {
 				var synCfg = plasticityConfig.inhibitory();
-				
-				synapses.baseSpeed[syn] = 0;
 				synapses.weight[syn] = synCfg.INITIAL_WEIGHT;
-				synapses.eligibility[syn] = 0;
-				synapses.delayNanos[syn] = 0;
-				synapses.myelinFactor[syn] = 0;
 			} else {
-				var synCfg = plasticityConfig.excitatory();
-				
+				var synCfg = plasticityConfig.excitatory();				
 				synapses.weight[syn] = synCfg.INITIAL_WEIGHT;
-				synapses.eligibility[syn] = synCfg.ELIGIBILITY_DECAY_NANOS;
-				synapses.baseSpeed[syn] = 0;
-				synapses.delayNanos[syn] = 0;
-				synapses.myelinFactor[syn] = 0;
 			}
 		}
 	}
@@ -186,7 +183,10 @@ public class BrainBuilder {
 		InhibitorySynapticPlasticityConfig mergedIn = 
 				defaultSettings.inhibitory().overrideWith( layerSettings.inhibitory() );
 		
-		return new SynapticPlasticityConfig(mergedEx, mergedIn);
+		ConductivityConfig mergedCond = 
+				defaultSettings.conductivity().overrideWith( layerSettings.conductivity() );
+		
+		return new SynapticPlasticityConfig(mergedEx, mergedIn, mergedCond);
 	}
 
 	private SynapsesBuilder store(SynapseTempContainer container, SynapsesBuilder synBld, Brain brain) {
