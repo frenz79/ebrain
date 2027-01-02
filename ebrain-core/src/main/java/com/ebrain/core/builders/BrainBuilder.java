@@ -101,6 +101,7 @@ public class BrainBuilder {
 		synapses.prepareForDynamicData();
 		synapses.compact();
 		
+		logger.info("Setting synapses plasticity params");
 		// TODO: plasticity params here..
 		
 		brain.setSynapses(synapses);
